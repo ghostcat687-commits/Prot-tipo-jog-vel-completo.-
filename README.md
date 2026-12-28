@@ -45,7 +45,15 @@ Início”, com as limitações conhecidas do sistema).
 src/
   bubble/
     language/spec.ts        definição única da linguagem
-    compiler/               lexer, parser, ast, semantic, typecheck, ir, compiler
+    compiler/
+      pipeline.ts           estágios: layout → parse → índice → semântica → tipos → IR → otimização → pacote
+      symbols.ts            tabela de símbolos do projeto e índice de módulos
+      semantic.ts           análise semântica (com `use` resolvido entre módulos)
+      typecheck.ts          verificação de tipos
+      ir.ts                 rebaixamento para IR (sem otimização)
+      optimize/             dobramento, simplificação algébrica e código morto
+      project/layout.ts     organização core/arms/legs/security
+      lexer.ts, parser.ts, ast.ts, diagnostics.ts, types.ts, compiler.ts
   editor/                   CodeMirror + linguagem Bubble (destaque/autocomplete)
   three/
     assets/                 carregamento assíncrono e cache de texturas
@@ -56,7 +64,23 @@ src/
   studio/                   projeto, persistência e preferências
 public/                     manifesto, service worker, offline, ícones
 docs/LANGUAGE.md            especificação do núcleo da linguagem
+docs/SECURITY.md            finalidade reservada de security/identity.mjur
 ```
+
+## Organização de um projeto Bubble
+
+| Pasta | Papel |
+| --- | --- |
+| `core/` | código Bubble compilável (`.bubble`) |
+| `arms/` | estrutura/cena em JSON |
+| `legs/` | interface em HTML |
+| `security/` | identidade, integridade e permissões — **reservado** |
+| `modules/` | módulos externos — reservado |
+| `assets/` | mídia do projeto |
+
+`security/identity.mjur` está apenas **reservado**: o formato oficial, os
+campos, a validação e o funcionamento serão definidos separadamente antes da
+implementação. Ver `docs/SECURITY.md`.
 
 ## Limites conhecidos (honestos)
 

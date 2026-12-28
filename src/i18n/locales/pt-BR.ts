@@ -60,6 +60,8 @@ export const ptBR = {
   'build.functions': 'Funções',
   'build.modules': 'Módulos',
   'build.folds': 'Dobras constantes',
+  'build.simplifications': 'Simplificações',
+  'build.deadCode': 'Código morto',
   'build.artifacts': 'Artefatos gerados',
   'build.noArtifacts': 'Nenhum artefato gerado.',
   'build.viewArtifact': 'Ver conteúdo',
@@ -160,7 +162,10 @@ export const ptBR = {
   'diag.BUB309': 'Módulo “{module}” não encontrado no projeto.',
   'diag.BUB310': 'A struct “{type}” não tem o campo “{field}”.',
   'diag.BUB311': 'Arquivo sem declaração de módulo.',
+  'diag.BUB312': '“{name}” é privado do módulo “{module}” e não pode ser usado fora dele.',
   'diag.BUB313': 'Campo “{name}” duplicado na struct “{struct}”.',
+  'diag.BUB314': '“{name}” é exportado por mais de um módulo usado ({first} e {second}).',
+  'diag.BUB315': 'O módulo “{module}” é declarado por mais de um arquivo ({first} e {second}).',
   'diag.BUB316': '“{name}” já existe na {kind}.',
   'diag.BUB401': 'Tipo incompatível: esperado {expected}, recebido {actual}.',
   'diag.BUB402': '“{name}” espera {expected} argumento(s), recebeu {actual}.',
@@ -183,6 +188,9 @@ export const ptBR = {
   'diag.BUB419': 'Expressão sem efeito (tipo {type}).',
   'diag.BUB501': 'O projeto não tem nenhum arquivo .bubble.',
   'diag.BUB502': 'JSON inválido em {file}: {reason}',
+  'diag.BUB503': 'Estrutura inválida em {file}: {reason}',
+  'diag.BUB504': 'Interface inválida em {file}: {reason}',
+  'diag.BUB505': 'Manifesto inválido em {file}: {reason}',
 } as const;
 
 export type MessageKey = keyof typeof ptBR;

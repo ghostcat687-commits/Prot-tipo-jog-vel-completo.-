@@ -1,9 +1,15 @@
 /**
  * Projeto do Studio: arquivos em memória + persistência local.
  *
- * O projeto de exemplo usa a estrutura sugerida pela especificação
- * (core/, arms/, legs/, modules/, assets/) com código Bubble real que
- * compila sem erros no núcleo provisório 0.1.
+ * O projeto de exemplo usa a organização da especificação, com código Bubble
+ * real que compila sem erros no núcleo provisório 0.1:
+ *
+ *   core/      código Bubble compilável
+ *   arms/      estrutura/cena em JSON
+ *   legs/      interface em HTML
+ *   security/  identidade, integridade e permissões (reservado)
+ *   modules/   reservado para módulos externos
+ *   assets/    mídia do projeto
  */
 
 export interface ProjectFile {
@@ -32,7 +38,7 @@ struct Bloco {
   dureza: num
 }
 
-let energia: num = 100
+let energia: num = LIMITE_ENERGIA
 
 fn aplicar_dano(base: num, multiplicador: num) -> num {
   let total: num = base * multiplicador
@@ -55,6 +61,16 @@ on start {
   let camera: vec3 = vec3(0, 2, 8)
   let altura: num = camera.y
   print("altura da câmera")
+
+  // Chamadas a funções públicas de outros módulos (ligação de verdade).
+  let dano: num = aplicar_dano(10, 2)
+  let orcamento: num = orcamento_ms(60)
+  if dentro_do_orcamento(orcamento) {
+    print("quadro dentro do orçamento")
+  }
+  if campo_visual_valido(60) {
+    print("campo visual válido")
+  }
 }
 
 on update {
@@ -137,6 +153,19 @@ const ENGINE_HTML = `<!doctype html>
 </html>
 `;
 
+/**
+ * LOCALIZAÇÃO RESERVADA do sistema de identidade, integridade e permissões dos
+ * projetos Bubble.
+ *
+ * O arquivo é criado vazio de propósito: o formato oficial, os campos, a
+ * validação e o funcionamento de `identity.mjur` serão definidos separadamente,
+ * antes da implementação. O compilador trata o arquivo como conteúdo opaco —
+ * não o compila, não o valida e não gera diagnóstico sobre ele.
+ *
+ * Ver `docs/SECURITY.md`.
+ */
+const IDENTITY_MJUR = '';
+
 export const SAMPLE_PROJECT: Project = {
   name: 'Minecraft Bubble Edition',
   files: [
@@ -146,6 +175,7 @@ export const SAMPLE_PROJECT: Project = {
     { path: 'core/game/rendering/pipeline.bubble', content: RENDERING_BUBBLE },
     { path: 'arms/structure.json', content: STRUCTURE_JSON },
     { path: 'legs/engine.html', content: ENGINE_HTML },
+    { path: 'security/identity.mjur', content: IDENTITY_MJUR },
   ],
 };
 

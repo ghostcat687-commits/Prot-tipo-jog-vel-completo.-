@@ -18,6 +18,34 @@ fechou a sintaxe nem a função de cada caractere especial.
   `core.math` ou o arquivo `core/math.bubble`.
 - Um arquivo sem `module` gera **aviso** `BUB311`, não erro.
 
+### 1.1 Organização do projeto
+
+| Pasta | Papel | O que o compilador faz |
+| --- | --- | --- |
+| `core/` | código Bubble compilável (`.bubble`) | lexer, parser, semântica, tipos e IR |
+| `arms/` | estrutura/cena em JSON | exige objeto JSON com `format` (BUB503) |
+| `legs/` | interface em HTML | exige um elemento `<html>` (BUB504) |
+| `security/` | identidade, integridade e permissões | **reservado**: conteúdo opaco |
+| `modules/` | módulos externos | reservado |
+| `assets/` | mídia do projeto | entra no pacote sem ser compilado |
+
+A classificação vive em `src/bubble/compiler/project/layout.ts` e aparece no
+manifesto do pacote em `structure.core`, `structure.arms`, `structure.legs`,
+`structure.security` e `structure.assets`.
+
+`security/identity.mjur` é a **localização reservada** do sistema de identidade.
+O compilador não lê, não valida e não gera diagnóstico sobre o conteúdo dele.
+O formato oficial será definido separadamente — ver `docs/SECURITY.md`.
+
+### 1.2 O que um módulo exporta
+
+- `fn`, `struct` e `const` de topo são **públicos**;
+- `let` de topo é **privado** do módulo: usar fora dele gera `BUB312`;
+- `use` traz os símbolos públicos do módulo citado para o escopo do arquivo;
+- se dois módulos usados exportam o mesmo nome, a referência gera `BUB314`;
+- dois arquivos declarando o mesmo `module` geram `BUB315`;
+- o local sempre tem prioridade sobre o importado.
+
 ## 2. Gramática (EBNF simplificada)
 
 ```ebnf
@@ -135,19 +163,34 @@ encerra o handler e `return <valor>` é erro (`BUB406`).
 
 ## 8. Pipeline do compilador
 
-1. **Lexer** (`lexer.ts`) — tokens com linha/coluna; símbolos reservados e
-   caracteres desconhecidos viram diagnóstico.
-2. **Parser** (`parser.ts`) — AST com recuperação por instrução.
-3. **AST** (`ast.ts`) — nós independentes do compilador.
-4. **Análise semântica** (`semantic.ts`) — declarações, escopos, resolução de
-   nomes, regras estruturais.
-5. **Verificação de tipos** (`typecheck.ts`) — tipos de todas as expressões.
-6. **IR** (`ir.ts`) — representação intermediária tipada, gerada só sem erros.
-7. **Pacote** (`compiler.ts`) — `ir/<módulo>.bubbleir.json` +
-   `package/manifest.json` + relatório.
+Os estágios ficam em `src/bubble/compiler/pipeline.ts`, nesta ordem, e cada um
+registra seu tempo em `CompileResult.stages`.
 
-Otimização implementada: dobra de constantes numéricas e de texto (segura,
-registrada em `stats.constantFolds`).
+| # | Estágio | Arquivo | O que faz |
+| --- | --- | --- | --- |
+| 1 | `layout` | `project/layout.ts` | classifica core/arms/legs/security e valida manifesto, estrutura e interface |
+| 2 | `parse` | `lexer.ts` + `parser.ts` | tokens com linha/coluna e AST com recuperação por instrução |
+| 3 | `index` | `symbols.ts` | índice do projeto: quem exporta o quê |
+| 4 | `semantic` | `semantic.ts` | declarações, escopos, `use` resolvido, regras estruturais |
+| 5 | `types` | `typecheck.ts` | tipos de todas as expressões |
+| 6 | `lower` | `ir.ts` | rebaixamento para IR tipada, só sem erros |
+| 7 | `optimize` | `optimize/` | passadas sobre a IR |
+| 8 | `package` | `pipeline.ts` | `ir/<módulo>.bubbleir.json`, `package/manifest.json` e `build-report.json` |
+
+### 8.1 Otimização (`optimize/`)
+
+| Ordem | Passada | Arquivo | Efeito medido |
+| --- | --- | --- | --- |
+| 1 | dobramento de constantes | `optimize/constant-fold.ts` | `stats.constantFolds` |
+| 2 | simplificação algébrica | `optimize/algebraic.ts` | `stats.simplifications` |
+| 3 | eliminação de código morto | `optimize/dead-code.ts` | `stats.deadFunctions` + `stats.deadGlobals` |
+
+A eliminação de código morto roda sobre o **programa inteiro**: uma função só é
+removida quando nenhum módulo a chama, e um global só é removido quando nenhum
+módulo o referencia. Eventos (`on start` etc.) nunca são removidos.
+
+Para adicionar uma passada, escreva o módulo ao lado e registre-o em
+`optimize/index.ts`, na posição correta da ordem.
 
 ## 9. Diagnósticos
 
@@ -174,7 +217,10 @@ registrada em `stats.constantFolds`).
 | BUB309 | módulo não encontrado em `use` |
 | BUB310 | campo inexistente em struct |
 | BUB311 | arquivo sem módulo (aviso) |
+| BUB312 | símbolo privado de outro módulo (`let` de topo) |
 | BUB313 | campo duplicado em struct |
+| BUB314 | nome exportado por mais de um módulo usado |
+| BUB315 | módulo declarado por mais de um arquivo |
 | BUB316 | nome já usado pela biblioteca padrão |
 | BUB401 | tipo incompatível |
 | BUB402/BUB403 | quantidade/tipo de argumento |
@@ -195,6 +241,9 @@ registrada em `stats.constantFolds`).
 | BUB419 | expressão sem efeito (aviso) |
 | BUB501 | projeto sem arquivo `.bubble` |
 | BUB502 | JSON inválido no projeto |
+| BUB503 | estrutura inválida em `arms/` |
+| BUB504 | interface inválida em `legs/` |
+| BUB505 | manifesto do projeto inválido |
 
 As mensagens são traduzidas em `src/i18n/locales/*` (pt-BR, en, es, ar).
 
@@ -204,8 +253,12 @@ As mensagens são traduzidas em `src/i18n/locales/*` (pt-BR, en, es, ar).
    função nativa ou evento).
 2. Atualize o parser/AST apenas se a estrutura mudar.
 3. Atualize este documento e a versão da linguagem.
-4. Adicione testes em `src/bubble/compiler/compiler.test.ts` cobrindo o código
-   válido e o inválido.
+4. Adicione testes em `src/bubble/compiler/*.test.ts` cobrindo o código válido e
+   o inválido.
+
+Para uma passada de otimização nova: crie o arquivo em
+`src/bubble/compiler/optimize/`, devolva `{ module, changes }` e registre a
+chamada em `optimize/index.ts`.
 
 ## 11. Decisões ainda PENDENTES
 

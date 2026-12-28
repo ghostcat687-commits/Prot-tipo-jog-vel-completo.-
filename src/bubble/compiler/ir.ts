@@ -1,15 +1,17 @@
 /**
  * IR — representação intermediária do Bubble.
  *
- * A IR é gerada SOMENTE a partir de uma AST validada (sem erros) e já carrega
- * os tipos resolvidos. Ela é o artefato que um futuro Bubble Executor poderá
- * carregar; nada aqui é JavaScript nem depende do navegador.
+ * Responsabilidade única: REBAIXAR (lowering) uma AST já validada e tipada para
+ * a representação que um futuro Bubble Executor poderá carregar. Nada de
+ * otimização aqui — as passadas ficam em `optimize/`.
  *
  * Formato: `bubble-ir` versão 0.1 (estruturada e tipada). Operações:
  *  - constantes, variáveis, listas, chamadas, membros e índices;
- *  - controle de fluxo estruturado (if, while, for, return, break, continue).
+ *  - controle de fluxo estruturado (if, while, for, return, break, continue);
+ *  - ligação: `imports` registra de qual módulo veio cada símbolo público.
  */
 
+import type * as AST from './ast';
 import type { ModuleModel } from './semantic';
 import { LANGUAGE_VERSION } from '../language/spec';
 import { typeToString, type BubbleType } from './types';
@@ -31,16 +33,18 @@ export interface IrModule {
   module: string;
   file: string;
   uses: string[];
+  /** Ligação: símbolo público importado → módulo de origem. */
+  imports: Record<string, string>;
   structs: { name: string; fields: { name: string; type: string }[] }[];
   globals: { name: string; type: string; mutable: boolean; value: IrExpr | null }[];
-  functions: { name: string; params: { name: string; type: string }[]; returns: string; body: IrStmt[] }[];
+  functions: {
+    name: string;
+    params: { name: string; type: string }[];
+    returns: string;
+    body: IrStmt[];
+  }[];
   events: { event: string; body: IrStmt[] }[];
   stats: { constantFolds: number };
-}
-
-export interface IrBuildResult {
-  module: IrModule;
-  constantFolds: number;
 }
 
 function typeName(type: BubbleType | undefined): string {
@@ -50,11 +54,8 @@ function typeName(type: BubbleType | undefined): string {
 export function buildIr(
   model: ModuleModel,
   expressionTypes: WeakMap<object, BubbleType>,
-): IrBuildResult {
-  let constantFolds = 0;
-
-  // A AST é percorrida de forma dinâmica: cada nó traz `kind` e `span`.
-  const expr = (node: any): IrExpr => {
+): IrModule {
+  const expr = (node: AST.Expression): IrExpr => {
     const type = typeName(expressionTypes.get(node));
     switch (node.kind) {
       case 'NumberLiteral':
@@ -67,34 +68,16 @@ export function buildIr(
         return { op: 'list', type, elements: node.elements.map(expr) };
       case 'Identifier':
         return { op: 'var', type, name: node.name };
-      case 'UnaryExpr': {
-        const operand = expr(node.operand);
-        if (node.operator === '-' && operand.op === 'num') {
-          constantFolds += 1;
-          return { op: 'num', type, value: -(operand.value as number) };
-        }
-        if (node.operator === 'not' && operand.op === 'bool') {
-          constantFolds += 1;
-          return { op: 'bool', type, value: !(operand.value as boolean) };
-        }
-        return { op: 'unary', type, operator: node.operator, operand };
-      }
-      case 'BinaryExpr': {
-        const left = expr(node.left);
-        const right = expr(node.right);
-        if (left.op === 'num' && right.op === 'num') {
-          const folded = foldNumeric(node.operator, left.value as number, right.value as number);
-          if (folded !== null) {
-            constantFolds += 1;
-            return { op: 'num', type, value: folded };
-          }
-        }
-        if (left.op === 'text' && right.op === 'text' && node.operator === '+') {
-          constantFolds += 1;
-          return { op: 'text', type, value: `${left.value}${right.value}` };
-        }
-        return { op: 'binary', type, operator: node.operator, left, right };
-      }
+      case 'UnaryExpr':
+        return { op: 'unary', type, operator: node.operator, operand: expr(node.operand) };
+      case 'BinaryExpr':
+        return {
+          op: 'binary',
+          type,
+          operator: node.operator,
+          left: expr(node.left),
+          right: expr(node.right),
+        };
       case 'CallExpr':
         return {
           op: 'call',
@@ -111,24 +94,9 @@ export function buildIr(
     }
   };
 
-  const foldNumeric = (operator: string, left: number, right: number): number | null => {
-    switch (operator) {
-      case '+':
-        return left + right;
-      case '-':
-        return left - right;
-      case '*':
-        return left * right;
-      case '/':
-        return right === 0 ? null : left / right;
-      case '%':
-        return right === 0 ? null : left % right;
-      default:
-        return null;
-    }
-  };
+  const block = (node: AST.BlockStmt): IrStmt[] => node.statements.map(statement);
 
-  const statement = (node: any): IrStmt => {
+  const statement = (node: AST.Statement): IrStmt => {
     switch (node.kind) {
       case 'VarDecl':
         return {
@@ -177,25 +145,29 @@ export function buildIr(
     }
   };
 
-  const block = (node: any): IrStmt[] => (node.statements as any[]).map(statement);
-
   const ir: IrModule = {
     format: 'bubble-ir',
     version: LANGUAGE_VERSION,
     module: model.moduleName ?? 'main',
     file: model.file,
     uses: model.uses.map((use) => use.path),
-    structs: [...model.structs.values()]
-      .filter((struct) => !struct.builtin)
-      .map((struct) => ({
-        name: struct.name,
-        fields: [...struct.fields.entries()].map(([name, field]) => ({
-          name,
-          type: typeToString(field.type),
+    imports: Object.fromEntries(model.imports),
+    structs: model.program.items
+      .filter((item): item is AST.StructDecl => item.kind === 'StructDecl')
+      .map((item) => ({
+        name: item.name,
+        fields: item.fields.map((field) => ({
+          name: field.name,
+          type: typeToString(
+            model.structs.get(item.name)?.fields.get(field.name)?.type ?? {
+              kind: 'primitive',
+              name: 'any',
+            },
+          ),
         })),
       })),
     globals: model.program.items
-      .filter((item) => item.kind === 'VarDecl')
+      .filter((item): item is AST.VarDecl => item.kind === 'VarDecl')
       .map((item) => {
         const symbol = model.declarations.get(item);
         return {
@@ -206,7 +178,7 @@ export function buildIr(
         };
       }),
     functions: model.program.items
-      .filter((item) => item.kind === 'FunctionDecl')
+      .filter((item): item is AST.FunctionDecl => item.kind === 'FunctionDecl')
       .map((item) => {
         const info = model.functions.get(item.name);
         return {
@@ -220,11 +192,10 @@ export function buildIr(
         };
       }),
     events: model.program.items
-      .filter((item) => item.kind === 'EventDecl')
+      .filter((item): item is AST.EventDecl => item.kind === 'EventDecl')
       .map((item) => ({ event: item.event, body: block(item.body) })),
     stats: { constantFolds: 0 },
   };
 
-  ir.stats.constantFolds = constantFolds;
-  return { module: ir, constantFolds };
+  return ir;
 }
