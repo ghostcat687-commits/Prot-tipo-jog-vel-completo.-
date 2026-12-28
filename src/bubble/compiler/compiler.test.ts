@@ -35,6 +35,8 @@ on start {
     let dobro: num = valor * 2
     print("valor")
   }
+  let prejuizo: num = dano(10, 2)
+  print("fim")
 }
 `;
 
@@ -207,7 +209,9 @@ describe('verificação de tipos', () => {
 
 describe('otimização e pacote', () => {
   it('dobra constantes numéricas', () => {
-    const result = compile('module main\nconst A: num = 2 + 3 * 4\n');
+    const result = compile(
+      'module main\nconst A: num = 2 + 3 * 4\n\non start {\n  let b: num = A\n  print("x")\n}\n',
+    );
     expect(result.stats.constantFolds).toBe(2);
     expect(result.modules[0].globals[0].value).toMatchObject({ op: 'num', value: 14 });
   });

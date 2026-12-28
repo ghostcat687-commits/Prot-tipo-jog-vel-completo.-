@@ -89,6 +89,16 @@ export function BuildPanel({ result, compiling, onSelectDiagnostic }: BuildPanel
                 <span className="stat-label">{t('build.folds')}</span>
                 <span className="stat-value">{result.stats.constantFolds}</span>
               </div>
+              <div>
+                <span className="stat-label">{t('build.simplifications')}</span>
+                <span className="stat-value">{result.stats.simplifications}</span>
+              </div>
+              <div>
+                <span className="stat-label">{t('build.deadCode')}</span>
+                <span className="stat-value">
+                  {result.stats.deadFunctions + result.stats.deadGlobals}
+                </span>
+              </div>
             </div>
 
             <h3 className="section-title">{t('build.diagnostics')}</h3>

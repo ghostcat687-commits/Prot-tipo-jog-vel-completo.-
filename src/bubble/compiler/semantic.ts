@@ -1,7 +1,9 @@
 /**
  * ANÁLISE SEMÂNTICA da linguagem Bubble.
  *
- * Primeira passada sobre a AST:
+ * Segunda passada sobre a AST, agora com o índice do projeto em mãos:
+ *  - resolve `use` de verdade: funções, structs e constantes públicas dos
+ *    módulos importados entram no escopo do módulo;
  *  - registra structs, funções, eventos e globais do módulo;
  *  - valida tipos declarados, nomes duplicados e nomes reservados;
  *  - resolve cada identificador usado no corpo para o símbolo declarado;
@@ -15,53 +17,26 @@
 import type * as AST from './ast';
 import { makeDiagnostic, type Diagnostic, type Span } from './diagnostics';
 import {
-  BUILTIN_FUNCTIONS,
-  BUILTIN_STRUCTS,
-  EVENT_NAMES,
-} from '../language/spec';
-import {
-  type BubbleType,
-  ANY,
-  VOID,
-  parseTypeString,
-  resolveTypeRef,
-} from './types';
+  Scope,
+  collectDeclarations,
+  findModule,
+  type FunctionInfo,
+  type ProjectIndex,
+  type Reporter,
+  type StructInfo,
+  type SymbolInfo,
+} from './symbols';
+import { ANY, resolveTypeRef } from './types';
 
-export type SymbolKind = 'variable' | 'const' | 'param' | 'loopItem' | 'function' | 'builtin' | 'struct';
-
-export interface SymbolInfo {
-  name: string;
-  kind: SymbolKind;
-  /** Tipo conhecido; `null` enquanto a inferência não rodou. */
-  type: BubbleType | null;
-  mutable: boolean;
-  span: Span;
-  /** Presente quando o símbolo é uma função/builtin. */
-  functionInfo?: FunctionInfo;
-}
-
-export interface FunctionOverload {
-  params: BubbleType[];
-  returns: BubbleType;
-  doc: string;
-}
-
-export interface FunctionInfo {
-  name: string;
-  params: { name: string; type: BubbleType; span: Span }[];
-  returnType: BubbleType;
-  span: Span;
-  builtin: boolean;
-  overloads?: FunctionOverload[];
-  node?: AST.FunctionDecl;
-}
-
-export interface StructInfo {
-  name: string;
-  fields: Map<string, { type: BubbleType; span: Span }>;
-  span: Span;
-  builtin: boolean;
-}
+export type {
+  FunctionInfo,
+  FunctionOverload,
+  ModuleExports,
+  ProjectIndex,
+  StructInfo,
+  SymbolInfo,
+  SymbolKind,
+} from './symbols';
 
 export interface ModuleModel {
   file: string;
@@ -75,6 +50,8 @@ export interface ModuleModel {
   resolutions: WeakMap<object, SymbolInfo>;
   /** Declaração (VarDecl/ForStmt) → símbolo criado para ela. */
   declarations: WeakMap<object, SymbolInfo>;
+  /** Símbolos públicos trazidos por `use` (nome → módulo de origem). */
+  imports: Map<string, string>;
   program: AST.Program;
 }
 
@@ -83,186 +60,92 @@ export interface SemanticResult {
   diagnostics: Diagnostic[];
 }
 
-class Scope {
-  private readonly symbols = new Map<string, SymbolInfo>();
-
-  constructor(readonly parent: Scope | null = null) {}
-
-  declare(symbol: SymbolInfo): SymbolInfo | null {
-    const existing = this.symbols.get(symbol.name);
-    if (existing) return existing;
-    this.symbols.set(symbol.name, symbol);
-    return null;
-  }
-
-  lookup(name: string): SymbolInfo | null {
-    const own = this.symbols.get(name);
-    if (own) return own;
-    return this.parent ? this.parent.lookup(name) : null;
-  }
-}
-
+/**
+ * Analisa um módulo. `index` é o índice do projeto produzido por
+ * `buildProjectIndex`; sem ele, todo `use` gera BUB309.
+ */
 export function analyzeModule(
   program: AST.Program,
   file: string,
-  availableModules: Set<string> = new Set(),
+  index: ProjectIndex | null = null,
 ): SemanticResult {
   const diagnostics: Diagnostic[] = [];
   const resolutions = new WeakMap<object, SymbolInfo>();
   const declarations = new WeakMap<object, SymbolInfo>();
-  const structs = new Map<string, StructInfo>();
-  const functions = new Map<string, FunctionInfo>();
-  const events = new Map<string, AST.EventDecl>();
-  const globals = new Map<string, SymbolInfo>();
 
-  const report = (
-    code: string,
-    span: Span,
-    params?: Record<string, string | number>,
-    severity: 'error' | 'warning' = 'error',
-  ): void => {
+  const report: Reporter = (code, span, params, severity = 'error') => {
     diagnostics.push(makeDiagnostic(code, severity, span, params, file));
   };
-
-  // ------------------------------------------------------------ structs nativas
-  for (const [name, definition] of Object.entries(BUILTIN_STRUCTS)) {
-    const fields = new Map<string, { type: BubbleType; span: Span }>();
-    for (const [field, fieldType] of Object.entries(definition.fields)) {
-      fields.set(field, { type: parseTypeString(fieldType), span: program.span });
-    }
-    structs.set(name, { name, fields, span: program.span, builtin: true });
-  }
-
-  // ------------------------------------------------------------ funções nativas
-  for (const builtin of BUILTIN_FUNCTIONS) {
-    functions.set(builtin.name, {
-      name: builtin.name,
-      params: [],
-      returnType: VOID,
-      span: program.span,
-      builtin: true,
-      overloads: builtin.overloads.map((overload) => ({
-        params: overload.params.map(parseTypeString),
-        returns: parseTypeString(overload.returns),
-        doc: overload.doc,
-      })),
-    });
-  }
 
   // ------------------------------------------------------------ módulo e uses
   if (!program.module) {
     report('BUB311', program.span, {}, 'warning');
   }
 
+  const importedStructs = new Map<string, StructInfo>();
+  const importedFunctions = new Map<string, FunctionInfo>();
+  const importedConstants = new Map<string, SymbolInfo>();
+  /** Nome exportado por mais de um módulo usado (nome → primeiro módulo). */
+  const ambiguous = new Map<string, string>();
+  /** `let` de topo de outro módulo: existe, mas não é público. */
+  const privateNames = new Map<string, string>();
+  const imports = new Map<string, string>();
+  const importOrigin = new Map<string, string>();
+
+  const claim = (name: string, module: string): boolean => {
+    const previous = importOrigin.get(name);
+    if (previous !== undefined && previous !== module) {
+      ambiguous.set(name, previous);
+      importedStructs.delete(name);
+      importedFunctions.delete(name);
+      importedConstants.delete(name);
+      imports.delete(name);
+      return false;
+    }
+    importOrigin.set(name, module);
+    imports.set(name, module);
+    return true;
+  };
+
   for (const use of program.uses) {
-    if (!availableModules.has(use.path)) {
+    const used = findModule(index, use.path);
+    if (!used) {
       report('BUB309', use.span, { module: use.path });
+      continue;
+    }
+    for (const [name, struct] of used.structs) {
+      if (claim(name, used.name)) importedStructs.set(name, struct);
+    }
+    for (const [name, fn] of used.functions) {
+      if (claim(name, used.name)) importedFunctions.set(name, fn);
+    }
+    for (const [name, constant] of used.constants) {
+      if (claim(name, used.name)) importedConstants.set(name, constant);
+    }
+    for (const name of used.privateGlobals.keys()) {
+      if (!privateNames.has(name)) privateNames.set(name, used.name);
     }
   }
 
-  // ------------------------------------------------------------ structs
-  for (const item of program.items) {
-    if (item.kind !== 'StructDecl') continue;
-    if (structs.has(item.name)) {
-      report('BUB302', item.span, { name: item.name, kind: 'struct' });
-      continue;
-    }
-    const fields = new Map<string, { type: BubbleType; span: Span }>();
-    for (const field of item.fields) {
-      if (fields.has(field.name)) {
-        report('BUB313', field.span, { name: field.name, struct: item.name });
-        continue;
-      }
-      const type = resolveTypeRef(field.type, structs);
-      if (!type) {
-        report('BUB410', field.type.span, { name: field.name });
-        continue;
-      }
-      fields.set(field.name, { type, span: field.span });
-    }
-    structs.set(item.name, { name: item.name, fields, span: item.span, builtin: false });
-  }
+  // ------------------------------------------------------------ declarações
+  const collected = collectDeclarations(program, importedStructs, report);
+  const { structs, functions, events, globals } = collected;
 
-  // ------------------------------------------------------------ assinaturas
-  for (const item of program.items) {
-    if (item.kind !== 'FunctionDecl') continue;
-    if (functions.has(item.name)) {
-      const existing = functions.get(item.name)!;
-      report(existing.builtin ? 'BUB316' : 'BUB302', item.span, {
-        name: item.name,
-        kind: existing.builtin ? 'biblioteca padrão' : 'função',
-      });
-      continue;
-    }
-    const params: FunctionInfo['params'] = [];
-    const seen = new Set<string>();
-    for (const param of item.params) {
-      if (seen.has(param.name)) {
-        report('BUB302', param.span, { name: param.name, kind: 'parâmetro' });
-        continue;
-      }
-      seen.add(param.name);
-      const type = resolveTypeRef(param.type, structs);
-      if (!type) {
-        report('BUB410', param.type.span, { name: param.name });
-        continue;
-      }
-      params.push({ name: param.name, type, span: param.span });
-    }
-    let returnType: BubbleType = VOID;
-    if (item.returnType) {
-      const resolved = resolveTypeRef(item.returnType, structs);
-      if (resolved) returnType = resolved;
-      else report('BUB410', item.returnType.span, { name: 'retorno' });
-    }
-    functions.set(item.name, {
-      name: item.name,
-      params,
-      returnType,
-      span: item.span,
-      builtin: false,
-      node: item,
-    });
-  }
-
-  // ------------------------------------------------------------ eventos
-  for (const item of program.items) {
-    if (item.kind !== 'EventDecl') continue;
-    if (!EVENT_NAMES.includes(item.event)) {
-      report('BUB307', item.span, { event: item.event });
-      continue;
-    }
-    if (events.has(item.event)) {
-      report('BUB308', item.span, { event: item.event });
-      continue;
-    }
-    events.set(item.event, item);
-  }
-
-  // ------------------------------------------------------------ globais
   for (const item of program.items) {
     if (item.kind !== 'VarDecl') continue;
-    if (globals.has(item.name)) {
-      report('BUB302', item.span, { name: item.name, kind: 'variável global' });
-      continue;
-    }
-    let type: BubbleType | null = null;
-    if (item.type) {
-      type = resolveTypeRef(item.type, structs);
-      if (!type) report('BUB410', item.type.span, { name: item.name });
-    }
-    const symbol: SymbolInfo = {
-      name: item.name,
-      kind: item.declareKind === 'const' ? 'const' : 'variable',
-      type,
-      mutable: item.declareKind !== 'const',
-      span: item.span,
-    };
-    globals.set(item.name, symbol);
-    declarations.set(item, symbol);
+    const symbol = globals.get(item.name);
+    if (symbol) declarations.set(item, symbol);
   }
 
-  // ------------------------------------------------------------ corpos
+  // Importados só preenchem o que o módulo não declarou: o local tem prioridade.
+  for (const [name, info] of importedFunctions) {
+    if (!functions.has(name)) functions.set(name, info);
+  }
+  for (const [name, symbol] of importedConstants) {
+    if (!globals.has(name)) globals.set(name, symbol);
+  }
+
+  // ------------------------------------------------------------ escopo raiz
   const rootScope = new Scope(null);
   for (const symbol of globals.values()) rootScope.declare(symbol);
   for (const info of functions.values()) {
@@ -273,15 +156,34 @@ export function analyzeModule(
       mutable: false,
       span: info.span,
       functionInfo: info,
+      module: info.module,
     });
   }
+
+  const unresolved = (name: string, span: Span): void => {
+    const first = ambiguous.get(name);
+    if (first !== undefined) {
+      report('BUB314', span, {
+        name,
+        first,
+        second: imports.get(name) ?? importOrigin.get(name) ?? first,
+      });
+      return;
+    }
+    const owner = privateNames.get(name);
+    if (owner !== undefined) {
+      report('BUB312', span, { name, module: owner });
+      return;
+    }
+    report('BUB301', span, { name });
+  };
 
   const state = { loopDepth: 0, functionDepth: 0 };
 
   const resolveIdentifier = (node: AST.Identifier, scope: Scope): void => {
     const symbol = scope.lookup(node.name);
     if (!symbol) {
-      report('BUB301', node.span, { name: node.name });
+      unresolved(node.name, node.span);
       return;
     }
     resolutions.set(node, symbol);
@@ -390,7 +292,7 @@ export function analyzeModule(
         if (statement.target.kind === 'Identifier') {
           const symbol = scope.lookup(statement.target.name);
           if (!symbol) {
-            report('BUB301', statement.target.span, { name: statement.target.name });
+            unresolved(statement.target.name, statement.target.span);
           } else {
             resolutions.set(statement.target, symbol);
             if (!symbol.mutable) report('BUB303', statement.target.span, { name: statement.target.name });
@@ -450,6 +352,7 @@ export function analyzeModule(
     globals,
     resolutions,
     declarations,
+    imports,
     program,
   };
 
