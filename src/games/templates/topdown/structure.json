@@ -1,0 +1,39 @@
+{
+  "format": "bubble-arms",
+  "version": "0.1",
+  "project": "Top-down",
+  "template": "topdown",
+  "view": "2d",
+  "camera": {
+    "mode": "ortho",
+    "size": 19,
+    "background": "#07101d"
+  },
+  "objects": [
+    { "id": "piso", "shape": "box", "size": [18.6, 18.6, 0.2], "color": "#132238", "position": [0, 0, -1] },
+    { "id": "borda_norte", "shape": "box", "size": [19, 0.4, 0.4], "color": "#2b4a68", "position": [0, 9.4, 0] },
+    { "id": "borda_sul", "shape": "box", "size": [19, 0.4, 0.4], "color": "#2b4a68", "position": [0, -9.4, 0] },
+    { "id": "borda_oeste", "shape": "box", "size": [0.4, 19, 0.4], "color": "#2b4a68", "position": [-9.4, 0, 0] },
+    { "id": "borda_leste", "shape": "box", "size": [0.4, 19, 0.4], "color": "#2b4a68", "position": [9.4, 0, 0] },
+    { "id": "jogador", "shape": "box", "size": [0.9, 0.9, 0.9], "color": "#22d3ee", "position": [0, -6.5, 0] },
+    {
+      "id": "cristais",
+      "type": "points",
+      "shape": "sphere",
+      "size": [0.62, 0.62, 0.62],
+      "color": "#a78bfa",
+      "positions": "cristal_pos",
+      "visible": "cristal_vis",
+      "capacity": 10
+    },
+    {
+      "id": "guardas",
+      "type": "points",
+      "shape": "box",
+      "size": [1, 1, 1],
+      "color": "#fb7185",
+      "positions": "guarda_pos",
+      "capacity": 6
+    }
+  ]
+}

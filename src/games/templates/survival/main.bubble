@@ -1,0 +1,153 @@
+// TEMPLATE 3D — SURVIVAL
+// Inimigos perseguem o jogador usando distância real (sqrt), a energia cai com
+// o tempo e a comida devolve energia. Sobreviver até o fim é a vitória.
+module core.main
+
+use core.math.trig
+
+const VELOCIDADE: num = 5.6
+const LIMITE: num = 11
+const TEMPO_ALVO: num = 45
+const DRENAGEM: num = 1.7
+const ENERGIA_MAXIMA: num = 100
+const RAIO_COLETA: num = 1.1
+
+// entrada
+let dt: num = 0.016
+let eixo_x: num = 0
+let eixo_y: num = 0
+let olhar_x: num = 0
+let olhar_y: num = 0
+
+// estado
+let px: num = 0
+let pz: num = 6
+let yaw: num = 0
+let pitch: num = 0.2
+let energia: num = ENERGIA_MAXIMA
+let tempo: num = 0
+let estado: num = 0
+let velocidade_inimigo: num = 2.2
+
+// cena
+let pos_jogador: vec3 = vec3(0, 0.9, 6)
+let camera_pos: vec3 = vec3(0, 3.6, 12)
+let camera_yaw: num = 0
+let camera_pitch: num = -0.3
+let camera_fov: num = 64
+let hud_pontos: num = 0
+let hud_vidas: num = 100
+let hud_estado: num = 0
+
+let inimigo_pos: list<vec3> = [
+  vec3(-8, 0.9, -8),
+  vec3(8, 0.9, -8),
+  vec3(0, 0.9, -10),
+  vec3(-9, 0.9, 4),
+  vec3(9, 0.9, 4)
+]
+
+let comida_pos: list<vec3> = [
+  vec3(-6, 0.7, 2),
+  vec3(6, 0.7, 2),
+  vec3(0, 0.7, -4),
+  vec3(-3, 0.7, 8)
+]
+let comida_vis: list<num> = [1, 1, 1, 1]
+
+fn mover_inimigos() -> void {
+  let i: num = 0
+  while i < len(inimigo_pos) {
+    let dx: num = px - inimigo_pos[i].x
+    let dz: num = pz - inimigo_pos[i].z
+    let distancia: num = sqrt(dx * dx + dz * dz)
+    if distancia > 0.001 {
+      let passo: num = velocidade_inimigo * dt / distancia
+      inimigo_pos[i] = vec3(
+        inimigo_pos[i].x + dx * passo,
+        inimigo_pos[i].y,
+        inimigo_pos[i].z + dz * passo
+      )
+    }
+    if distancia < RAIO_COLETA {
+      energia = energia - 16 * dt
+    }
+    i = i + 1
+  }
+}
+
+fn recolher_comida() -> void {
+  let i: num = 0
+  let restantes: num = 0
+  while i < len(comida_pos) {
+    if comida_vis[i] > 0 {
+      let dx: num = px - comida_pos[i].x
+      let dz: num = pz - comida_pos[i].z
+      if dx * dx + dz * dz < 1.4 {
+        comida_vis[i] = 0
+        energia = min(ENERGIA_MAXIMA, energia + 24)
+      } else {
+        restantes = restantes + 1
+      }
+    }
+    i = i + 1
+  }
+  if restantes == 0 {
+    comida_vis[0] = 1
+    comida_vis[1] = 1
+    comida_vis[2] = 1
+    comida_vis[3] = 1
+  }
+}
+
+fn atualizar_jogo() -> void {
+  tempo = tempo + dt
+  velocidade_inimigo = 2.2 + tempo * 0.05
+  energia = energia - DRENAGEM * dt
+
+  yaw = yaw + olhar_x * 2.2
+  pitch = clamp(pitch + olhar_y * 1.4, -0.4, 1)
+
+  let frente: num = eixo_y
+  let lado: num = eixo_x
+  let vx: num = (-seno(yaw) * frente + cosseno(yaw) * lado) * VELOCIDADE
+  let vz: num = (-cosseno(yaw) * frente - seno(yaw) * lado) * VELOCIDADE
+  px = clamp(px + vx * dt, -LIMITE, LIMITE)
+  pz = clamp(pz + vz * dt, -LIMITE, LIMITE)
+
+  mover_inimigos()
+  recolher_comida()
+
+  if energia <= 0 {
+    energia = 0
+    estado = 2
+  }
+  if tempo >= TEMPO_ALVO and estado == 0 {
+    estado = 1
+  }
+}
+
+fn atualizar_cena() -> void {
+  pos_jogador = vec3(px, 0.9, pz)
+  camera_pos = vec3(
+    px + seno(yaw) * 6,
+    pos_jogador.y + 3.4 + pitch,
+    pz + cosseno(yaw) * 6
+  )
+  camera_yaw = yaw
+  camera_pitch = -0.32 - pitch * 0.3
+  hud_pontos = floor(tempo)
+  hud_vidas = floor(energia)
+  hud_estado = estado
+}
+
+on start {
+  print("Survival Bubble: fuja dos inimigos e colete comida para manter a energia")
+}
+
+on update {
+  if estado == 0 {
+    atualizar_jogo()
+  }
+  atualizar_cena()
+}

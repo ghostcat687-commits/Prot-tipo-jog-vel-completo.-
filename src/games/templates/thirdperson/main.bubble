@@ -1,0 +1,125 @@
+// TEMPLATE 3D — THIRD PERSON
+// Personagem com câmera atrás, movimento relativo ao olhar (trigonometria em
+// Bubble), pulo com gravidade e coleta de anéis.
+module core.main
+
+use core.math.trig
+
+const GRAVIDADE: num = 26
+const PULO: num = 9.6
+const VELOCIDADE: num = 6.2
+const LIMITE: num = 10.4
+const ALTURA_JOGADOR: num = 0.9
+const DISTANCIA_CAMERA: num = 6.6
+const TOTAL_ANEIS: num = 5
+
+// entrada
+let dt: num = 0.016
+let eixo_x: num = 0
+let eixo_y: num = 0
+let olhar_x: num = 0
+let olhar_y: num = 0
+let acao: num = 0
+
+// estado
+let px: num = 0
+let py: num = ALTURA_JOGADOR
+let pz: num = 7
+let vy: num = 0
+let yaw: num = 0
+let pitch: num = 0
+let no_chao: num = 1
+let pontos: num = 0
+let estado: num = 0
+
+// cena
+let pos_jogador: vec3 = vec3(0, ALTURA_JOGADOR, 7)
+let camera_pos: vec3 = vec3(0, 3.4, 13.6)
+let camera_yaw: num = 0
+let camera_pitch: num = -0.3
+let camera_fov: num = 62
+let hud_pontos: num = 0
+let hud_estado: num = 0
+
+let anel_pos: list<vec3> = [
+  vec3(-6, 1.2, 2),
+  vec3(6, 1.2, 2),
+  vec3(0, 1.2, -4),
+  vec3(-5, 1.2, -6),
+  vec3(5, 1.2, -6)
+]
+let anel_vis: list<num> = [1, 1, 1, 1, 1]
+
+let caixote_pos: list<vec3> = [vec3(-4, 0.6, 5), vec3(4, 0.6, 5), vec3(-8, 0.6, -2), vec3(8, 0.6, -2)]
+let caixote_tam: list<vec3> = [vec3(1.2, 1.2, 1.2), vec3(1.2, 1.2, 1.2), vec3(1.2, 1.2, 1.2), vec3(1.2, 1.2, 1.2)]
+
+fn recolher_aneis() -> void {
+  let i: num = 0
+  while i < len(anel_pos) {
+    if anel_vis[i] > 0 {
+      let dx: num = px - anel_pos[i].x
+      let dz: num = pz - anel_pos[i].z
+      let dy: num = py - anel_pos[i].y
+      if dx * dx + dz * dz < 1.4 and abs(dy) < 1.7 {
+        anel_vis[i] = 0
+        pontos = pontos + 1
+      }
+    }
+    i = i + 1
+  }
+}
+
+fn atualizar_jogo() -> void {
+  yaw = yaw + olhar_x * 2.6
+  pitch = clamp(pitch + olhar_y * 1.6, -0.6, 0.9)
+
+  let frente: num = eixo_y
+  let lado: num = eixo_x
+  let vx: num = (-seno(yaw) * frente + cosseno(yaw) * lado) * VELOCIDADE
+  let vz: num = (-cosseno(yaw) * frente - seno(yaw) * lado) * VELOCIDADE
+
+  px = clamp(px + vx * dt, -LIMITE, LIMITE)
+  pz = clamp(pz + vz * dt, -LIMITE, LIMITE)
+
+  if acao > 0.5 and no_chao == 1 {
+    vy = PULO
+    no_chao = 0
+  }
+  vy = vy - GRAVIDADE * dt
+  py = py + vy * dt
+
+  if py <= ALTURA_JOGADOR {
+    py = ALTURA_JOGADOR
+    vy = 0
+    no_chao = 1
+  }
+
+  recolher_aneis()
+  if pontos >= TOTAL_ANEIS and estado == 0 {
+    estado = 1
+  }
+}
+
+fn atualizar_cena() -> void {
+  pos_jogador = vec3(px, py, pz)
+  camera_pos = vec3(
+    px + seno(yaw) * DISTANCIA_CAMERA,
+    py + 2.4 + pitch * 2.2,
+    pz + cosseno(yaw) * DISTANCIA_CAMERA
+  )
+  camera_yaw = yaw
+  camera_pitch = -0.28 - pitch * 0.35
+  hud_pontos = pontos
+  hud_estado = estado
+}
+
+on start {
+  print("Third Person Bubble: WASD anda, espaco pula, arraste para girar")
+}
+
+on update {
+  if estado == 0 {
+    atualizar_jogo()
+  }
+  atualizar_cena()
+}

@@ -180,6 +180,117 @@ export const en: Messages = {
   'diag.BUB417': 'List with incompatible types: {first} and {second}.',
   'diag.BUB418': 'Function “{name}” cannot be used as a value.',
   'diag.BUB419': 'Expression has no effect (type {type}).',
+  'templates.title': 'Bubble Templates',
+  'templates.subtitle':
+    'Ready-to-play projects, written in Bubble and built by the same compiler as the Studio.',
+  'templates.section.2d': '2D templates',
+  'templates.section.3d': '3D templates',
+  'templates.create': 'Create project',
+  'templates.createConfirm': 'Replace the current project with “{name}”? Open files will be swapped.',
+  'templates.created': 'Project “{name}” created from the template.',
+  'templates.play': 'Play now',
+  'templates.engine': 'Graphics engine',
+  'templates.engineNote':
+    'WebGL is the 3D backend in this phase. OMNI 3D plugs in as a second backend through the same interface, with no template rewrite.',
+  'templates.credits': 'Bubble creator and project founder: Ruan',
+
+  'template.platformer.name': 'Platformer',
+  'template.platformer.desc':
+    'Physics, platforms, coins and lives: the classic 2D platformer.',
+  'template.topdown.name': 'Top-down',
+  'template.topdown.desc':
+    'Top-down view: move in eight directions and collect crystals before time runs out.',
+  'template.runner.name': 'Endless Runner',
+  'template.runner.desc':
+    'Endless run: jump the obstacles and survive as the speed keeps rising.',
+  'template.arcade.name': 'Arcade',
+  'template.arcade.desc': 'Classic brick breaker with paddle, ball and bricks to clear.',
+  'template.sandbox2d.name': 'Sandbox 2D',
+  'template.sandbox2d.desc': 'Build and erase blocks freely on a 2D grid.',
+  'template.firstperson.name': 'First Person',
+  'template.firstperson.desc':
+    'First person: walk, look around with the mouse and collect the room crystals.',
+  'template.thirdperson.name': 'Third Person',
+  'template.thirdperson.desc':
+    'Third person: character with the camera behind, jumping and ring collecting.',
+  'template.voxel.name': 'Voxel Sandbox',
+  'template.voxel.desc': 'Block world: walk the terrain, dig and build columns.',
+  'template.survival.name': 'Survival',
+  'template.survival.desc':
+    'Survive the waves: enemies chase you while energy keeps draining.',
+  'template.obstacle.name': 'Obstacle Course',
+  'template.obstacle.desc': 'Floating platform course: jump to the flag without falling.',
+  'template.openworld.name': 'Mini Open World',
+  'template.openworld.desc':
+    'Open area with terrain, trees and landmarks to explore freely.',
+
+  'play.title': 'Play',
+  'play.back': 'Back to editor',
+  'play.loading': 'Preparing the game…',
+  'play.error': 'Could not start the game: {message}',
+  'play.victory': 'Victory',
+  'play.defeat': 'Defeat',
+  'play.score': 'Score',
+  'play.lives': 'Lives',
+  'play.touch': 'Touch controls',
+  'play.hint': 'PC: WASD/arrows, space, drag to look · Phone: joystick and buttons',
+  'play.backend': 'Backend',
+  'play.noScene': 'The project needs arms/*.json with a scene to play.',
+
+  'lab.title': 'Bubble Performance Lab',
+  'lab.subtitle': 'Bubble code analysis and benchmarks measured on this device.',
+  'lab.analyze': 'Analyse code',
+  'lab.benchmark': 'Run benchmark',
+  'lab.running': 'Measuring…',
+  'lab.project': 'Project',
+  'lab.codeLines': 'Useful lines',
+  'lab.totalLines': 'Total lines',
+  'lab.functions': 'Functions',
+  'lab.loops': 'Loops',
+  'lab.maxDepth': 'Loop depth',
+  'lab.allocations': 'List allocations',
+  'lab.calls': 'Calls',
+  'lab.findings': 'Findings',
+  'lab.noFindings': 'No costly operation found.',
+  'lab.frames': 'Frames',
+  'lab.frameTime': 'Frame time',
+  'lab.cpu': 'CPU per frame',
+  'lab.instructions': 'Bubble instructions',
+  'lab.saveBefore': 'Save as before',
+  'lab.saveAfter': 'Save as after',
+  'lab.baseline': 'Before/after comparison',
+  'lab.noBaseline': 'Run the benchmark and save a “before” result to compare.',
+  'lab.change': 'Change',
+  'lab.saved': 'Result saved.',
+  'lab.before': 'Before',
+  'lab.after': 'After',
+  'lab.note':
+    'The FPS shown is derived from frame time measured in a closed loop with a fixed step; it is not on-screen FPS. No gain is estimated: only measured differences appear.',
+  'lab.hint': 'Pick a template or project and use Analyse/Benchmark.',
+  'lab.benchmarkFailed': 'Could not measure: {message}',
+  'lab.finding.nested-loops':
+    'Loop inside a loop at {file}:{line} (depth {depth}). Every level multiplies the cost: split the work or shrink the range.',
+  'lab.finding.call-in-loop':
+    'Call to “{name}” inside a loop at {file}:{line}. If the value does not change, compute it before the loop.',
+  'lab.finding.allocation-in-loop':
+    'List literal created inside a loop at {file}:{line}: one allocation per iteration.',
+  'lab.finding.sqrt-in-loop':
+    'sqrt() inside a loop at {file}:{line}. Compare squared distances to avoid the root.',
+  'lab.finding.len-in-loop':
+    'len() recomputed inside a loop at {file}:{line}. Keep the size in a variable.',
+  'lab.finding.divide-in-loop':
+    'Division inside a loop at {file}:{line}. With a fixed divisor, compute the inverse once and multiply.',
+  'lab.finding.string-in-loop':
+    'Text concatenation inside a loop at {file}:{line}: allocates text every iteration.',
+  'lab.finding.large-literal':
+    'Literal with {count} items at {file}:{line}. Large data is legitimate, but it counts when loading the module.',
+  'lab.finding.long-function':
+    'Function “{name}” with {lines} lines at {file}:{line}. Splitting makes it easier to measure and optimise.',
+
+  'toolbar.templates': 'Templates',
+  'toolbar.lab': 'Performance Lab',
+  'explorer.templates': 'Templates',
+
   'diag.BUB501': 'The project has no .bubble file.',
   'diag.BUB502': 'Invalid JSON in {file}: {reason}',
   'diag.BUB503': 'Invalid structure in {file}: {reason}',

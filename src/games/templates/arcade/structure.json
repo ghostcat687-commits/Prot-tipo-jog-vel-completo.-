@@ -1,0 +1,30 @@
+{
+  "format": "bubble-arms",
+  "version": "0.1",
+  "project": "Arcade",
+  "template": "arcade",
+  "view": "2d",
+  "camera": {
+    "mode": "ortho",
+    "size": 15,
+    "background": "#070c16"
+  },
+  "objects": [
+    { "id": "fundo", "shape": "box", "size": [15.6, 13, 0.2], "color": "#0d1727", "position": [0, 0, -1] },
+    { "id": "parede_norte", "shape": "box", "size": [15.6, 0.4, 0.4], "color": "#2b4a68", "position": [0, 6.2, 0] },
+    { "id": "parede_oeste", "shape": "box", "size": [0.4, 12.6, 0.4], "color": "#2b4a68", "position": [-7.6, 0, 0] },
+    { "id": "parede_leste", "shape": "box", "size": [0.4, 12.6, 0.4], "color": "#2b4a68", "position": [7.6, 0, 0] },
+    { "id": "raquete", "shape": "box", "size": [2.2, 0.42, 0.8], "color": "#22d3ee", "position": [0, -4.8, 0] },
+    { "id": "bola", "shape": "sphere", "size": [0.44, 0.44, 0.44], "color": "#f8fafc", "position": [0, -2.4, 0] },
+    {
+      "id": "tijolos",
+      "type": "points",
+      "shape": "box",
+      "size": [2.4, 0.6, 0.8],
+      "color": "#a78bfa",
+      "positions": "tijolo_pos",
+      "visible": "tijolo_vis",
+      "capacity": 10
+    }
+  ]
+}

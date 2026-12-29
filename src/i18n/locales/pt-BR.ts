@@ -186,6 +186,118 @@ export const ptBR = {
   'diag.BUB417': 'Lista com tipos incompatíveis: {first} e {second}.',
   'diag.BUB418': 'A função “{name}” não pode ser usada como valor.',
   'diag.BUB419': 'Expressão sem efeito (tipo {type}).',
+  'templates.title': 'Bubble Templates',
+  'templates.subtitle':
+    'Projetos jogáveis prontos, escritos em Bubble e compilados pelo mesmo compilador do Studio.',
+  'templates.section.2d': 'Templates 2D',
+  'templates.section.3d': 'Templates 3D',
+  'templates.create': 'Criar projeto',
+  'templates.createConfirm':
+    'Substituir o projeto atual por “{name}”? Os arquivos abertos serão trocados.',
+  'templates.created': 'Projeto “{name}” criado a partir do template.',
+  'templates.play': 'Jogar agora',
+  'templates.engine': 'Motor gráfico',
+  'templates.engineNote':
+    'WebGL é o backend 3D desta fase. O OMNI 3D entra como segundo backend pela mesma interface, sem refazer os templates.',
+  'templates.credits': 'Criador do Bubble e idealizador do projeto: Ruan',
+
+  'template.platformer.name': 'Plataforma',
+  'template.platformer.desc':
+    'Física, plataformas, moedas e vidas: o clássico de plataforma em 2D.',
+  'template.topdown.name': 'Top-down',
+  'template.topdown.desc':
+    'Visão de cima: mova em oito direções e colete cristais antes do tempo acabar.',
+  'template.runner.name': 'Endless Runner',
+  'template.runner.desc':
+    'Corrida infinita: pule os obstáculos e sobreviva enquanto a velocidade aumenta.',
+  'template.arcade.name': 'Arcade',
+  'template.arcade.desc': 'Quebra-blocos clássico com raquete, bola e tijolos para destruir.',
+  'template.sandbox2d.name': 'Sandbox 2D',
+  'template.sandbox2d.desc': 'Construa e apague blocos livremente em uma grade 2D.',
+  'template.firstperson.name': 'First Person',
+  'template.firstperson.desc':
+    'Primeira pessoa: ande, olhe com o mouse e colete os cristais da sala.',
+  'template.thirdperson.name': 'Third Person',
+  'template.thirdperson.desc':
+    'Terceira pessoa: personagem com câmera atrás, pulo e coleta de anéis.',
+  'template.voxel.name': 'Voxel Sandbox',
+  'template.voxel.desc': 'Mundo de blocos: ande pelo terreno, escave e construa colunas.',
+  'template.survival.name': 'Survival',
+  'template.survival.desc':
+    'Sobreviva às ondas: inimigos perseguem você e a energia não para de cair.',
+  'template.obstacle.name': 'Obstacle Course',
+  'template.obstacle.desc': 'Circuito de plataformas suspensas: pule até a bandeira sem cair.',
+  'template.openworld.name': 'Mini Open World',
+  'template.openworld.desc':
+    'Área aberta com terreno, árvores e marcos para explorar livremente.',
+
+  'play.title': 'Jogar',
+  'play.back': 'Voltar ao editor',
+  'play.loading': 'Preparando o jogo…',
+  'play.error': 'Falha ao iniciar o jogo: {message}',
+  'play.victory': 'Vitória',
+  'play.defeat': 'Derrota',
+  'play.score': 'Pontos',
+  'play.lives': 'Vidas',
+  'play.touch': 'Controles de toque',
+  'play.hint': 'PC: WASD/setas, espaço, arrastar para olhar · Celular: joystick e botões',
+  'play.backend': 'Backend',
+  'play.noScene': 'O projeto precisa de arms/*.json com uma cena para jogar.',
+
+  'lab.title': 'Bubble Performance Lab',
+  'lab.subtitle': 'Análise do código Bubble e benchmarks medidos neste dispositivo.',
+  'lab.analyze': 'Analisar código',
+  'lab.benchmark': 'Executar benchmark',
+  'lab.running': 'Medindo…',
+  'lab.project': 'Projeto',
+  'lab.codeLines': 'Linhas úteis',
+  'lab.totalLines': 'Linhas totais',
+  'lab.functions': 'Funções',
+  'lab.loops': 'Laços',
+  'lab.maxDepth': 'Profundidade',
+  'lab.allocations': 'Alocações de lista',
+  'lab.calls': 'Chamadas',
+  'lab.findings': 'Achados',
+  'lab.noFindings': 'Nenhuma operação custosa encontrada.',
+  'lab.frames': 'Quadros',
+  'lab.frameTime': 'Tempo de quadro',
+  'lab.cpu': 'CPU por quadro',
+  'lab.instructions': 'Instruções Bubble',
+  'lab.saveBefore': 'Salvar como antes',
+  'lab.saveAfter': 'Salvar como depois',
+  'lab.baseline': 'Comparação antes/depois',
+  'lab.noBaseline': 'Rode o benchmark e salve um resultado “antes” para comparar.',
+  'lab.change': 'Variação',
+  'lab.saved': 'Resultado salvo.',
+  'lab.before': 'Antes',
+  'lab.after': 'Depois',
+  'lab.note':
+    'O FPS mostrado é derivado do tempo de quadro medido em laço fechado com passo fixo; não é o FPS da tela. Nenhum ganho é estimado: só aparecem diferenças medidas.',
+  'lab.hint': 'Selecione um template ou projeto e use Analisar/Benchmark.',
+  'lab.benchmarkFailed': 'Não foi possível medir: {message}',
+  'lab.finding.nested-loops':
+    'Laço dentro de laço em {file}:{line} (profundidade {depth}). Cada nível multiplica o custo: divida o trabalho ou reduza o intervalo.',
+  'lab.finding.call-in-loop':
+    'Chamada a “{name}” dentro de laço em {file}:{line}. Se o valor não muda no laço, calcule antes dele.',
+  'lab.finding.allocation-in-loop':
+    'Literal de lista criado dentro de laço em {file}:{line}: uma alocação por iteração.',
+  'lab.finding.sqrt-in-loop':
+    'sqrt() dentro de laço em {file}:{line}. Compare distâncias ao quadrado para evitar a raiz.',
+  'lab.finding.len-in-loop':
+    'len() recalculado dentro de laço em {file}:{line}. Guarde o tamanho em uma variável.',
+  'lab.finding.divide-in-loop':
+    'Divisão dentro de laço em {file}:{line}. Com divisor fixo, calcule o inverso uma vez e multiplique.',
+  'lab.finding.string-in-loop':
+    'Concatenação de texto dentro de laço em {file}:{line}: aloca texto a cada iteração.',
+  'lab.finding.large-literal':
+    'Literal com {count} itens em {file}:{line}. Dados grandes são legítimos, mas contam no carregamento do módulo.',
+  'lab.finding.long-function':
+    'Função “{name}” com {lines} linhas em {file}:{line}. Dividir facilita medir e otimizar.',
+
+  'toolbar.templates': 'Templates',
+  'toolbar.lab': 'Performance Lab',
+  'explorer.templates': 'Templates',
+
   'diag.BUB501': 'O projeto não tem nenhum arquivo .bubble.',
   'diag.BUB502': 'JSON inválido em {file}: {reason}',
   'diag.BUB503': 'Estrutura inválida em {file}: {reason}',

@@ -1,0 +1,38 @@
+// core/math/trig.bubble — trigonometria escrita em Bubble puro.
+// A biblioteca padrão 0.1 não tem seno/cosseno: em vez de estender o compilador
+// por fora, os templates 3D usam este módulo, com redução de intervalo e série
+// de Taylor (erro < 1e-5 em [-π, π]).
+module core.math.trig
+
+const PI_BUBBLE: num = 3.14159265358979
+const TAU_BUBBLE: num = 6.28318530717959
+
+fn reduzir_angulo(angulo: num) -> num {
+  return angulo - TAU_BUBBLE * floor((angulo + PI_BUBBLE) / TAU_BUBBLE)
+}
+
+fn seno(angulo: num) -> num {
+  let x: num = reduzir_angulo(angulo)
+  if x > PI_BUBBLE / 2 {
+    x = PI_BUBBLE - x
+  }
+  if x < -PI_BUBBLE / 2 {
+    x = -PI_BUBBLE - x
+  }
+  let x2: num = x * x
+  let termo: num = x
+  let total: num = x
+  termo = termo * (-x2) / 6
+  total = total + termo
+  termo = termo * (-x2) / 20
+  total = total + termo
+  termo = termo * (-x2) / 42
+  total = total + termo
+  termo = termo * (-x2) / 72
+  total = total + termo
+  return total
+}
+
+fn cosseno(angulo: num) -> num {
+  return seno(angulo + PI_BUBBLE / 2)
+}

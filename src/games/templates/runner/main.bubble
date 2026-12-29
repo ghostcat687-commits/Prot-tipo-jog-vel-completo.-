@@ -1,0 +1,116 @@
+// TEMPLATE 2D — ENDLESS RUNNER
+// Corrida infinita: obstáculos reciclados, velocidade crescente e pontuação por
+// obstáculo ultrapassado. Física e colisão em Bubble.
+module core.main
+
+const GRAVIDADE: num = 30
+const PULO: num = 11.4
+const VELOCIDADE_BASE: num = 6
+const VELOCIDADE_MAXIMA: num = 12.5
+const MEIA_LARGURA: num = 0.34
+const MEIA_ALTURA: num = 0.55
+const POSICAO_X: num = -6.5
+const ESPACO: num = 6.5
+
+// entrada
+let dt: num = 0.016
+let acao: num = 0
+
+// estado
+let py: num = 0.55
+let vy: num = 0
+let no_chao: num = 1
+let velocidade: num = VELOCIDADE_BASE
+let pontos: num = 0
+let estado: num = 0
+
+// cena
+let pos_jogador: vec3 = vec3(POSICAO_X, 0.55, 0)
+let camera_pos: vec3 = vec3(-2, 1.4, 0)
+let camera_size: num = 13
+let hud_pontos: num = 0
+let hud_estado: num = 0
+
+let obst_pos: list<vec3> = [
+  vec3(0, 0.55, 0),
+  vec3(ESPACO, 0.55, 0),
+  vec3(ESPACO * 2, 0.55, 0),
+  vec3(ESPACO * 3, 0.55, 0)
+]
+let obst_tam: list<vec3> = [
+  vec3(0.9, 1.1, 1),
+  vec3(0.9, 1.4, 1),
+  vec3(1.4, 1.1, 1),
+  vec3(0.9, 1.5, 1)
+]
+let obst_marcado: list<num> = [0, 0, 0, 0]
+
+fn reciclar_obstaculos() -> void {
+  let i: num = 0
+  while i < len(obst_pos) {
+    let ox: num = obst_pos[i].x - velocidade * dt
+    if ox < -12 {
+      ox = ox + ESPACO * 4
+      obst_marcado[i] = 0
+    }
+    obst_pos[i] = vec3(ox, obst_pos[i].y, 0)
+    i = i + 1
+  }
+}
+
+fn colidir_obstaculos() -> void {
+  let i: num = 0
+  while i < len(obst_pos) {
+    let meia_x: num = obst_tam[i].x / 2 + MEIA_LARGURA
+    let meia_y: num = obst_tam[i].y / 2 + MEIA_ALTURA
+    let dx: num = abs(POSICAO_X - obst_pos[i].x)
+    let dy: num = abs(py - obst_pos[i].y)
+    if dx < meia_x and dy < meia_y {
+      estado = 2
+    }
+    if obst_marcado[i] == 0 and obst_pos[i].x < POSICAO_X - 1.2 {
+      obst_marcado[i] = 1
+      pontos = pontos + 1
+    }
+    i = i + 1
+  }
+}
+
+fn atualizar_jogo() -> void {
+  velocidade = min(VELOCIDADE_MAXIMA, VELOCIDADE_BASE + pontos * 0.09)
+
+  if acao > 0.5 and no_chao == 1 {
+    vy = PULO
+    no_chao = 0
+  }
+
+  vy = vy - GRAVIDADE * dt
+  py = py + vy * dt
+
+  if py <= MEIA_ALTURA {
+    py = MEIA_ALTURA
+    vy = 0
+    no_chao = 1
+  }
+
+  reciclar_obstaculos()
+  colidir_obstaculos()
+}
+
+fn atualizar_cena() -> void {
+  pos_jogador = vec3(POSICAO_X, py, 0)
+  camera_pos = vec3(-2, 1.6, 0)
+  hud_pontos = pontos
+  hud_estado = estado
+}
+
+on start {
+  print("Endless Runner Bubble: espaco ou toque para pular")
+}
+
+on update {
+  if estado == 0 {
+    atualizar_jogo()
+  }
+  atualizar_cena()
+}

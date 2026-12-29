@@ -1,0 +1,26 @@
+{
+  "format": "bubble-arms",
+  "version": "0.1",
+  "project": "Endless Runner",
+  "template": "runner",
+  "view": "2d",
+  "camera": {
+    "mode": "ortho",
+    "size": 13,
+    "background": "#0a0f1c"
+  },
+  "objects": [
+    { "id": "chao", "shape": "box", "size": [40, 1, 1], "color": "#1f2c40", "position": [0, -1, 0] },
+    { "id": "faixa", "shape": "box", "size": [40, 0.12, 0.5], "color": "#2b4a68", "position": [0, -0.44, 0] },
+    { "id": "jogador", "shape": "box", "size": [0.68, 1.1, 1], "color": "#f6c445", "position": [-6.5, 0.55, 0] },
+    {
+      "id": "obstaculos",
+      "type": "points",
+      "shape": "box",
+      "color": "#fb7185",
+      "positions": "obst_pos",
+      "scales": "obst_tam",
+      "capacity": 6
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+// TEMPLATE 3D — VOXEL SANDBOX
+// Terreno de blocos (grade 8x8) gerado pelo backend a partir da lista `alturas`.
+// O Bubble calcula a altura sob o jogador, move, escava e constrói colunas.
+module core.main
+
+use core.math.trig
+
+const LADO: num = 8
+const CELULAS: num = 64
+const VELOCIDADE: num = 5.2
+const LIMITE: num = 3.4
+const ALTURA_OLHOS: num = 1.1
+
+// entrada
+let dt: num = 0.016
+let eixo_x: num = 0
+let eixo_y: num = 0
+let olhar_x: num = 0
+let olhar_y: num = 0
+let acao: num = 0
+let acao2: num = 0
+
+// estado
+let px: num = 0
+let pz: num = 0
+let py: num = 1
+let yaw: num = 0
+let pitch: num = 0.2
+let anterior_acao: num = 0
+let anterior_acao2: num = 0
+let total: num = 0
+
+// cena
+let pos_jogador: vec3 = vec3(0, 1, 0)
+let pos_mira: vec3 = vec3(0, 1.05, 0)
+let camera_pos: vec3 = vec3(0, 3.6, 7)
+let camera_yaw: num = 0
+let camera_pitch: num = -0.28
+let camera_fov: num = 62
+let hud_pontos: num = 0
+
+let alturas: list<num> = [
+  1, 1, 1, 2, 2, 1, 1, 1,
+  1, 2, 2, 3, 3, 2, 1, 1,
+  1, 2, 3, 4, 4, 3, 2, 1,
+  1, 2, 3, 4, 4, 3, 2, 1,
+  1, 2, 2, 3, 3, 2, 1, 1,
+  1, 1, 1, 2, 2, 1, 1, 1,
+  1, 1, 1, 1, 1, 1, 1, 1,
+  1, 1, 1, 1, 1, 1, 1, 1
+]
+
+fn coluna_de(x: num) -> num {
+  return clamp(floor(x + LADO / 2), 0, LADO - 1)
+}
+
+fn linha_de(z: num) -> num {
+  return clamp(floor(z + LADO / 2), 0, LADO - 1)
+}
+
+fn indice_de(x: num, z: num) -> num {
+  return linha_de(z) * LADO + coluna_de(x)
+}
+
+fn altura_em(x: num, z: num) -> num {
+  return alturas[indice_de(x, z)]
+}
+
+fn contar_blocos() -> void {
+  let i: num = 0
+  let soma: num = 0
+  while i < CELULAS {
+    soma = soma + alturas[i]
+    i = i + 1
+  }
+  total = soma
+}
+
+fn editar_terreno() -> void {
+  let indice: num = indice_de(px, pz)
+  if acao > 0.5 and anterior_acao <= 0.5 {
+    if alturas[indice] < 8 {
+      alturas[indice] = alturas[indice] + 1
+    }
+  }
+  if acao2 > 0.5 and anterior_acao2 <= 0.5 {
+    if alturas[indice] > 1 {
+      alturas[indice] = alturas[indice] - 1
+    }
+  }
+  anterior_acao = acao
+  anterior_acao2 = acao2
+}
+
+fn atualizar_jogo() -> void {
+  yaw = yaw + olhar_x * 2.2
+  pitch = clamp(pitch + olhar_y * 1.4, -0.4, 1)
+
+  let frente: num = eixo_y
+  let lado: num = eixo_x
+  let vx: num = (-seno(yaw) * frente + cosseno(yaw) * lado) * VELOCIDADE
+  let vz: num = (-cosseno(yaw) * frente - seno(yaw) * lado) * VELOCIDADE
+
+  px = clamp(px + vx * dt, -LIMITE, LIMITE)
+  pz = clamp(pz + vz * dt, -LIMITE, LIMITE)
+
+  editar_terreno()
+  contar_blocos()
+  py = altura_em(px, pz)
+}
+
+fn atualizar_cena() -> void {
+  pos_jogador = vec3(px, py + 0.6, pz)
+  pos_mira = vec3(coluna_de(px) - LADO / 2 + 0.5, py + 0.04, linha_de(pz) - LADO / 2 + 0.5)
+  camera_pos = vec3(
+    px + seno(yaw) * 5.6,
+    py + 3.4 + pitch,
+    pz + cosseno(yaw) * 5.6
+  )
+  camera_yaw = yaw
+  camera_pitch = -0.34 - pitch * 0.3
+  hud_pontos = total
+}
+
+on start {
+  print("Voxel Sandbox Bubble: ande pelo terreno, espaco constroi, shift escava")
+}
+
+on update {
+  atualizar_jogo()
+  atualizar_cena()
+}

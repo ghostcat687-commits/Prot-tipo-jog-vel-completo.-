@@ -1,0 +1,46 @@
+{
+  "format": "bubble-arms",
+  "version": "0.1",
+  "project": "Plataforma",
+  "template": "platformer",
+  "view": "2d",
+  "camera": {
+    "mode": "ortho",
+    "size": 15,
+    "background": "#08111f"
+  },
+  "objects": [
+    {
+      "id": "meta",
+      "shape": "box",
+      "size": [0.5, 3.2, 1],
+      "color": "#22d3ee",
+      "position": [15.2, 1.1, 0]
+    },
+    {
+      "id": "jogador",
+      "shape": "box",
+      "size": [0.68, 1.1, 1],
+      "color": "#ffd24a",
+      "position": [-13, 0.4, 0]
+    },
+    {
+      "id": "plataformas",
+      "type": "points",
+      "shape": "box",
+      "color": "#39627f",
+      "positions": "plat_pos",
+      "scales": "plat_tam",
+      "capacity": 8
+    },
+    {
+      "id": "moedas",
+      "type": "points",
+      "shape": "sphere",
+      "color": "#f6c445",
+      "positions": "moeda_pos",
+      "visible": "moeda_vis",
+      "capacity": 8
+    }
+  ]
+}

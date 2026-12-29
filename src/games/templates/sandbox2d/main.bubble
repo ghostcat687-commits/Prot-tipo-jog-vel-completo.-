@@ -1,0 +1,107 @@
+// TEMPLATE 2D — SANDBOX
+// Grade 8x8 editável: o cursor anda célula por célula e os botões colocam ou
+// removem blocos. A grade vive em `blocos` (list<num>) e é desenhada pelo
+// gerador `grid` do backend.
+module core.main
+
+const LADO: num = 8
+const CELULAS: num = 64
+const MEIO: num = 3.5
+
+// entrada
+let dt: num = 0.016
+let eixo_x: num = 0
+let eixo_y: num = 0
+let acao: num = 0
+let acao2: num = 0
+
+// estado
+let coluna: num = 3
+let linha: num = 3
+let anterior_x: num = 0
+let anterior_y: num = 0
+let anterior_acao: num = 0
+let anterior_acao2: num = 0
+let total: num = 0
+
+// cena
+let pos_cursor: vec3 = vec3(0, 0, 0.2)
+let camera_pos: vec3 = vec3(0, 0, 0)
+let camera_size: num = 11
+let hud_pontos: num = 0
+
+let blocos: list<num> = [
+  0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 1, 1, 0, 0, 0,
+  0, 0, 0, 1, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0
+]
+
+fn mover_cursor() -> void {
+  if eixo_x > 0.5 and anterior_x <= 0.5 {
+    coluna = min(LADO - 1, coluna + 1)
+  }
+  if eixo_x < -0.5 and anterior_x >= -0.5 {
+    coluna = max(0, coluna - 1)
+  }
+  if eixo_y > 0.5 and anterior_y <= 0.5 {
+    linha = min(LADO - 1, linha + 1)
+  }
+  if eixo_y < -0.5 and anterior_y >= -0.5 {
+    linha = max(0, linha - 1)
+  }
+  anterior_x = eixo_x
+  anterior_y = eixo_y
+}
+
+fn editar_grade() -> void {
+  let indice: num = linha * LADO + coluna
+  if acao > 0.5 and anterior_acao <= 0.5 {
+    if blocos[indice] == 0 {
+      blocos[indice] = 1
+    }
+  }
+  if acao2 > 0.5 and anterior_acao2 <= 0.5 {
+    if blocos[indice] > 0 {
+      blocos[indice] = 0
+    }
+  }
+  anterior_acao = acao
+  anterior_acao2 = acao2
+}
+
+fn contar_blocos() -> void {
+  let i: num = 0
+  let soma: num = 0
+  while i < CELULAS {
+    if blocos[i] > 0 {
+      soma = soma + 1
+    }
+    i = i + 1
+  }
+  total = soma
+}
+
+fn atualizar_jogo() -> void {
+  mover_cursor()
+  editar_grade()
+  contar_blocos()
+}
+
+fn atualizar_cena() -> void {
+  pos_cursor = vec3(coluna - MEIO, linha - MEIO, 0.2)
+  hud_pontos = total
+}
+
+on start {
+  print("Sandbox 2D Bubble: setas movem o cursor, espaco coloca, shift remove")
+}
+
+on update {
+  atualizar_jogo()
+  atualizar_cena()
+}

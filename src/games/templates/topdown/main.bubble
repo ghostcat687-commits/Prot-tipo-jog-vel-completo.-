@@ -1,0 +1,155 @@
+// TEMPLATE 2D — TOP-DOWN
+// Movimento em oito direções, coleta de cristais, guardas que patrulham e
+// contagem regressiva. Toda a lógica (movimento, colisão, tempo) é Bubble.
+module core.main
+
+const VELOCIDADE: num = 6.8
+const LIMITE: num = 8.2
+const TOTAL_CRISTAIS: num = 8
+const TEMPO_INICIAL: num = 45
+const RAIO_COLETA: num = 1
+
+// entrada
+let dt: num = 0.016
+let eixo_x: num = 0
+let eixo_y: num = 0
+
+// estado
+let px: num = 0
+let py: num = -6.5
+let pontos: num = 0
+let vidas: num = 3
+let restante: num = TEMPO_INICIAL
+let estado: num = 0
+let invulneravel: num = 0
+
+// cena
+let pos_jogador: vec3 = vec3(0, -6.5, 0)
+let camera_pos: vec3 = vec3(0, 0, 0)
+let camera_size: num = 19
+let hud_pontos: num = 0
+let hud_vidas: num = 3
+let hud_estado: num = 0
+
+let cristal_pos: list<vec3> = [
+  vec3(-6.4, 6.4, 0),
+  vec3(0, 6.6, 0),
+  vec3(6.4, 6.4, 0),
+  vec3(-7, 0, 0),
+  vec3(7, 0, 0),
+  vec3(-5, -6, 0),
+  vec3(5.4, -5.4, 0),
+  vec3(0, 2.2, 0)
+]
+let cristal_vis: list<num> = [1, 1, 1, 1, 1, 1, 1, 1]
+
+let guarda_pos: list<vec3> = [vec3(-5, 4.6, 0), vec3(5.2, -3.4, 0), vec3(0, 5.6, 0)]
+let guarda_vel: list<vec3> = [vec3(2.4, 1.6, 0), vec3(-1.9, 2.6, 0), vec3(1.7, -2.8, 0)]
+
+fn mover_guardas() -> void {
+  let i: num = 0
+  while i < len(guarda_pos) {
+    let nx: num = guarda_pos[i].x + guarda_vel[i].x * dt
+    let ny: num = guarda_pos[i].y + guarda_vel[i].y * dt
+    let vx: num = guarda_vel[i].x
+    let vy: num = guarda_vel[i].y
+    if nx > LIMITE {
+      nx = LIMITE
+      vx = -vx
+    }
+    if nx < -LIMITE {
+      nx = -LIMITE
+      vx = -vx
+    }
+    if ny > LIMITE {
+      ny = LIMITE
+      vy = -vy
+    }
+    if ny < -LIMITE {
+      ny = -LIMITE
+      vy = -vy
+    }
+    guarda_pos[i] = vec3(nx, ny, 0)
+    guarda_vel[i] = vec3(vx, vy, 0)
+    i = i + 1
+  }
+}
+
+fn recolher_cristais() -> void {
+  let i: num = 0
+  while i < len(cristal_pos) {
+    if cristal_vis[i] > 0 {
+      let dx: num = px - cristal_pos[i].x
+      let dy: num = py - cristal_pos[i].y
+      if dx * dx + dy * dy < RAIO_COLETA {
+        cristal_vis[i] = 0
+        pontos = pontos + 1
+      }
+    }
+    i = i + 1
+  }
+}
+
+fn tocar_guarda() -> void {
+  if invulneravel > 0 {
+    return
+  }
+  let i: num = 0
+  while i < len(guarda_pos) {
+    let dx: num = px - guarda_pos[i].x
+    let dy: num = py - guarda_pos[i].y
+    if dx * dx + dy * dy < 0.8 {
+      vidas = vidas - 1
+      invulneravel = 1.6
+      px = 0
+      py = -6.5
+      if vidas <= 0 {
+        vidas = 0
+        estado = 2
+      }
+      return
+    }
+    i = i + 1
+  }
+}
+
+fn atualizar_jogo() -> void {
+  restante = restante - dt
+  if invulneravel > 0 {
+    invulneravel = invulneravel - dt
+  }
+
+  px = clamp(px + eixo_x * VELOCIDADE * dt, -LIMITE, LIMITE)
+  py = clamp(py + eixo_y * VELOCIDADE * dt, -LIMITE, LIMITE)
+
+  mover_guardas()
+  recolher_cristais()
+  tocar_guarda()
+
+  if pontos >= TOTAL_CRISTAIS {
+    estado = 1
+  }
+  if restante <= 0 and estado == 0 {
+    restante = 0
+    estado = 2
+  }
+}
+
+fn atualizar_cena() -> void {
+  pos_jogador = vec3(px, py, 0)
+  camera_pos = vec3(0, 0, 0)
+  hud_pontos = pontos
+  hud_vidas = vidas
+  hud_estado = estado
+}
+
+on start {
+  print("Top-down Bubble: mova em oito direcoes e colete os cristais")
+}
+
+on update {
+  if estado == 0 {
+    atualizar_jogo()
+  }
+  atualizar_cena()
+}

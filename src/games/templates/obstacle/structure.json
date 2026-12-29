@@ -1,0 +1,26 @@
+{
+  "format": "bubble-arms",
+  "version": "0.1",
+  "project": "Obstacle Course",
+  "template": "obstacle",
+  "view": "3d",
+  "camera": {
+    "mode": "perspective",
+    "fov": 62,
+    "background": "#070d18",
+    "position": [0, 4.4, 12]
+  },
+  "objects": [
+    { "id": "bandeira", "shape": "box", "size": [0.3, 3, 0.3], "color": "#22d3ee", "position": [1.6, 7.7, -8] },
+    {
+      "id": "plataformas",
+      "type": "points",
+      "shape": "box",
+      "color": "#3f6f8f",
+      "positions": "plat_pos",
+      "scales": "plat_tam",
+      "capacity": 8
+    },
+    { "id": "jogador", "shape": "box", "size": [0.8, 1.8, 0.8], "color": "#f6c445", "position": [0, 1, 6] }
+  ]
+}

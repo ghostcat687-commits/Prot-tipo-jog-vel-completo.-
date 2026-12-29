@@ -17,6 +17,27 @@ const base = (size: number) => ({
   'aria-hidden': true,
 });
 
+export function GridIcon({ size = 16, className }: IconProps): JSX.Element {
+  return (
+    <svg {...base(size)} className={className}>
+      <rect x="3.5" y="3.5" width="7" height="7" rx="1.4" />
+      <rect x="13.5" y="3.5" width="7" height="7" rx="1.4" />
+      <rect x="3.5" y="13.5" width="7" height="7" rx="1.4" />
+      <rect x="13.5" y="13.5" width="7" height="7" rx="1.4" />
+    </svg>
+  );
+}
+
+export function GaugeIcon({ size = 16, className }: IconProps): JSX.Element {
+  return (
+    <svg {...base(size)} className={className}>
+      <path d="M4 17a8 8 0 1 1 16 0" />
+      <path d="M12 17l4.2-5" />
+      <circle cx="12" cy="17" r="1.6" />
+    </svg>
+  );
+}
+
 export function PlayIcon({ size = 16, className }: IconProps): JSX.Element {
   return (
     <svg {...base(size)} className={className}>

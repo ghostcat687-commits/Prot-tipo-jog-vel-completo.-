@@ -180,6 +180,118 @@ export const es: Messages = {
   'diag.BUB417': 'Lista con tipos incompatibles: {first} y {second}.',
   'diag.BUB418': 'La función “{name}” no se puede usar como valor.',
   'diag.BUB419': 'Expresión sin efecto (tipo {type}).',
+  'templates.title': 'Bubble Templates',
+  'templates.subtitle':
+    'Proyectos jugables listos, escritos en Bubble y compilados por el mismo compilador del Studio.',
+  'templates.section.2d': 'Plantillas 2D',
+  'templates.section.3d': 'Plantillas 3D',
+  'templates.create': 'Crear proyecto',
+  'templates.createConfirm': '¿Reemplazar el proyecto actual por «{name}»? Los archivos abiertos se cambiarán.',
+  'templates.created': 'Proyecto «{name}» creado desde la plantilla.',
+  'templates.play': 'Jugar ahora',
+  'templates.engine': 'Motor gráfico',
+  'templates.engineNote':
+    'WebGL es el backend 3D de esta fase. OMNI 3D entra como segundo backend con la misma interfaz, sin rehacer las plantillas.',
+  'templates.credits': 'Creador de Bubble e ideólogo del proyecto: Ruan',
+
+  'template.platformer.name': 'Plataformas',
+  'template.platformer.desc':
+    'Física, plataformas, monedas y vidas: el clásico de plataformas en 2D.',
+  'template.topdown.name': 'Vista superior',
+  'template.topdown.desc':
+    'Vista desde arriba: muévete en ocho direcciones y recoge cristales antes de que acabe el tiempo.',
+  'template.runner.name': 'Carrera infinita',
+  'template.runner.desc':
+    'Carrera sin fin: salta los obstáculos y sobrevive mientras la velocidad aumenta.',
+  'template.arcade.name': 'Arcade',
+  'template.arcade.desc': 'Rompebloques clásico con pala, bola y ladrillos por destruir.',
+  'template.sandbox2d.name': 'Sandbox 2D',
+  'template.sandbox2d.desc': 'Construye y borra bloques libremente en una rejilla 2D.',
+  'template.firstperson.name': 'Primera persona',
+  'template.firstperson.desc':
+    'Primera persona: camina, mira con el ratón y recoge los cristales de la sala.',
+  'template.thirdperson.name': 'Tercera persona',
+  'template.thirdperson.desc':
+    'Tercera persona: personaje con la cámara detrás, salto y recogida de anillos.',
+  'template.voxel.name': 'Sandbox de vóxeles',
+  'template.voxel.desc': 'Mundo de bloques: recorre el terreno, excava y construye columnas.',
+  'template.survival.name': 'Supervivencia',
+  'template.survival.desc':
+    'Sobrevive a las oleadas: los enemigos te persiguen y la energía no deja de bajar.',
+  'template.obstacle.name': 'Circuito de obstáculos',
+  'template.obstacle.desc':
+    'Circuito de plataformas suspendidas: salta hasta la bandera sin caer.',
+  'template.openworld.name': 'Mini mundo abierto',
+  'template.openworld.desc':
+    'Zona abierta con terreno, árboles y puntos de referencia para explorar.',
+
+  'play.title': 'Jugar',
+  'play.back': 'Volver al editor',
+  'play.loading': 'Preparando el juego…',
+  'play.error': 'No se pudo iniciar el juego: {message}',
+  'play.victory': 'Victoria',
+  'play.defeat': 'Derrota',
+  'play.score': 'Puntos',
+  'play.lives': 'Vidas',
+  'play.touch': 'Controles táctiles',
+  'play.hint': 'PC: WASD/flechas, espacio, arrastra para mirar · Móvil: joystick y botones',
+  'play.backend': 'Backend',
+  'play.noScene': 'El proyecto necesita arms/*.json con una escena para jugar.',
+
+  'lab.title': 'Bubble Performance Lab',
+  'lab.subtitle': 'Análisis del código Bubble y benchmarks medidos en este dispositivo.',
+  'lab.analyze': 'Analizar código',
+  'lab.benchmark': 'Ejecutar benchmark',
+  'lab.running': 'Midiendo…',
+  'lab.project': 'Proyecto',
+  'lab.codeLines': 'Líneas útiles',
+  'lab.totalLines': 'Líneas totales',
+  'lab.functions': 'Funciones',
+  'lab.loops': 'Bucles',
+  'lab.maxDepth': 'Profundidad',
+  'lab.allocations': 'Asignaciones de lista',
+  'lab.calls': 'Llamadas',
+  'lab.findings': 'Hallazgos',
+  'lab.noFindings': 'No se encontró ninguna operación costosa.',
+  'lab.frames': 'Fotogramas',
+  'lab.frameTime': 'Tiempo de fotograma',
+  'lab.cpu': 'CPU por fotograma',
+  'lab.instructions': 'Instrucciones Bubble',
+  'lab.saveBefore': 'Guardar como antes',
+  'lab.saveAfter': 'Guardar como después',
+  'lab.baseline': 'Comparación antes/después',
+  'lab.noBaseline': 'Ejecuta el benchmark y guarda un resultado «antes» para comparar.',
+  'lab.change': 'Variación',
+  'lab.saved': 'Resultado guardado.',
+  'lab.before': 'Antes',
+  'lab.after': 'Después',
+  'lab.note':
+    'Los FPS mostrados se derivan del tiempo de fotograma medido en bucle cerrado con paso fijo; no son los FPS de pantalla. No se estima ninguna ganancia: solo aparecen diferencias medidas.',
+  'lab.hint': 'Elige una plantilla o proyecto y usa Analizar/Benchmark.',
+  'lab.benchmarkFailed': 'No se pudo medir: {message}',
+  'lab.finding.nested-loops':
+    'Bucle dentro de bucle en {file}:{line} (profundidad {depth}). Cada nivel multiplica el coste: divide el trabajo o reduce el rango.',
+  'lab.finding.call-in-loop':
+    'Llamada a «{name}» dentro de un bucle en {file}:{line}. Si el valor no cambia, calcúlalo antes del bucle.',
+  'lab.finding.allocation-in-loop':
+    'Literal de lista creado dentro de un bucle en {file}:{line}: una asignación por iteración.',
+  'lab.finding.sqrt-in-loop':
+    'sqrt() dentro de un bucle en {file}:{line}. Compara distancias al cuadrado para evitar la raíz.',
+  'lab.finding.len-in-loop':
+    'len() recalculado dentro de un bucle en {file}:{line}. Guarda el tamaño en una variable.',
+  'lab.finding.divide-in-loop':
+    'División dentro de un bucle en {file}:{line}. Con divisor fijo, calcula el inverso una vez y multiplica.',
+  'lab.finding.string-in-loop':
+    'Concatenación de texto dentro de un bucle en {file}:{line}: asigna texto en cada iteración.',
+  'lab.finding.large-literal':
+    'Literal con {count} elementos en {file}:{line}. Los datos grandes son legítimos, pero cuentan al cargar el módulo.',
+  'lab.finding.long-function':
+    'Función «{name}» con {lines} líneas en {file}:{line}. Dividirla facilita medir y optimizar.',
+
+  'toolbar.templates': 'Plantillas',
+  'toolbar.lab': 'Performance Lab',
+  'explorer.templates': 'Plantillas',
+
   'diag.BUB501': 'El proyecto no tiene ningún archivo .bubble.',
   'diag.BUB502': 'JSON inválido en {file}: {reason}',
   'diag.BUB503': 'Estructura inválida en {file}: {reason}',

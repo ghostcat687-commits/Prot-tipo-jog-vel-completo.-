@@ -1,0 +1,36 @@
+{
+  "format": "bubble-arms",
+  "version": "0.1",
+  "project": "Third Person",
+  "template": "thirdperson",
+  "view": "3d",
+  "camera": {
+    "mode": "perspective",
+    "fov": 62,
+    "background": "#08111d",
+    "position": [0, 3.4, 13.6]
+  },
+  "objects": [
+    { "id": "chao", "shape": "plane", "size": [26, 1, 26], "color": "#1a2a3d", "position": [0, 0, 0] },
+    { "id": "jogador", "shape": "box", "size": [0.9, 1.8, 0.9], "color": "#22d3ee", "position": [0, 0.9, 7] },
+    {
+      "id": "aneis",
+      "type": "points",
+      "shape": "cylinder",
+      "size": [1.3, 0.24, 1.3],
+      "color": "#f6c445",
+      "positions": "anel_pos",
+      "visible": "anel_vis",
+      "capacity": 8
+    },
+    {
+      "id": "caixotes",
+      "type": "points",
+      "shape": "box",
+      "color": "#3f6f8f",
+      "positions": "caixote_pos",
+      "scales": "caixote_tam",
+      "capacity": 8
+    }
+  ]
+}

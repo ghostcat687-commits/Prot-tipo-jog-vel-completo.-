@@ -1,0 +1,153 @@
+// TEMPLATE 3D — OBSTACLE COURSE
+// Plataformas suspensas: pular de uma para outra, cair volta ao início e a
+// bandeira final encerra o percurso. Colisão de topo em Bubble.
+module core.main
+
+use core.math.trig
+
+const GRAVIDADE: num = 26
+const PULO: num = 9.9
+const VELOCIDADE: num = 5.8
+const MEIA_LARGURA: num = 0.4
+const ALTURA_JOGADOR: num = 0.9
+const INICIO_X: num = 0
+const INICIO_Z: num = 6
+const TOTAL_PLATAFORMAS: num = 6
+
+// entrada
+let dt: num = 0.016
+let eixo_x: num = 0
+let eixo_y: num = 0
+let olhar_x: num = 0
+let olhar_y: num = 0
+let acao: num = 0
+
+// estado
+let px: num = INICIO_X
+let py: num = 1
+let pz: num = INICIO_Z
+let py_anterior: num = 1
+let vy: num = 0
+let yaw: num = 0
+let pitch: num = 0.2
+let no_chao: num = 0
+let vidas: num = 3
+let estado: num = 0
+
+// cena
+let pos_jogador: vec3 = vec3(INICIO_X, 1, INICIO_Z)
+let camera_pos: vec3 = vec3(0, 4.4, 12)
+let camera_yaw: num = 0
+let camera_pitch: num = -0.3
+let camera_fov: num = 62
+let hud_vidas: num = 3
+let hud_estado: num = 0
+
+let plat_pos: list<vec3> = [
+  vec3(0, 0.2, 6),
+  vec3(2.6, 1.4, 3),
+  vec3(-0.4, 2.6, 0.4),
+  vec3(3.2, 3.8, -2.4),
+  vec3(-1.2, 5, -5),
+  vec3(1.6, 6.2, -8)
+]
+let plat_tam: list<vec3> = [
+  vec3(4, 0.4, 4),
+  vec3(2.6, 0.4, 2.6),
+  vec3(2.4, 0.4, 2.4),
+  vec3(2.2, 0.4, 2.2),
+  vec3(2.2, 0.4, 2.2),
+  vec3(3.4, 0.4, 3.4)
+]
+
+fn reiniciar_percurso() -> void {
+  px = INICIO_X
+  py = 1
+  pz = INICIO_Z
+  py_anterior = py
+  vy = 0
+  no_chao = 0
+}
+
+fn pousar_nas_plataformas() -> void {
+  no_chao = 0
+  let i: num = 0
+  while i < TOTAL_PLATAFORMAS {
+    let meio_x: num = plat_tam[i].x / 2 + MEIA_LARGURA
+    let meio_z: num = plat_tam[i].z / 2 + MEIA_LARGURA
+    let topo: num = plat_pos[i].y + plat_tam[i].y / 2
+    let dentro_x: bool = abs(px - plat_pos[i].x) < meio_x
+    let dentro_z: bool = abs(pz - plat_pos[i].z) < meio_z
+    if dentro_x and dentro_z {
+      if vy <= 0 and py_anterior - ALTURA_JOGADOR >= topo - 0.45 and py <= topo + ALTURA_JOGADOR {
+        py = topo + ALTURA_JOGADOR
+        vy = 0
+        no_chao = 1
+      }
+    }
+    i = i + 1
+  }
+}
+
+fn atualizar_jogo() -> void {
+  yaw = yaw + olhar_x * 2.2
+  pitch = clamp(pitch + olhar_y * 1.4, -0.4, 1)
+
+  let frente: num = eixo_y
+  let lado: num = eixo_x
+  let vx: num = (-seno(yaw) * frente + cosseno(yaw) * lado) * VELOCIDADE
+  let vz: num = (-cosseno(yaw) * frente - seno(yaw) * lado) * VELOCIDADE
+  px = px + vx * dt
+  pz = pz + vz * dt
+
+  if acao > 0.5 and no_chao == 1 {
+    vy = PULO
+    no_chao = 0
+  }
+  vy = vy - GRAVIDADE * dt
+  py_anterior = py
+  py = py + vy * dt
+
+  pousar_nas_plataformas()
+
+  if py < -9 {
+    vidas = vidas - 1
+    if vidas <= 0 {
+      vidas = 0
+      estado = 2
+    } else {
+      reiniciar_percurso()
+    }
+  }
+
+  let bandeira: num = plat_pos[TOTAL_PLATAFORMAS - 1].y
+  if abs(px - plat_pos[TOTAL_PLATAFORMAS - 1].x) < 1.6 and abs(pz - plat_pos[TOTAL_PLATAFORMAS - 1].z) < 1.6 {
+    if py > bandeira {
+      estado = 1
+    }
+  }
+}
+
+fn atualizar_cena() -> void {
+  pos_jogador = vec3(px, py, pz)
+  camera_pos = vec3(
+    px + seno(yaw) * 6.4,
+    py + 3.4 + pitch,
+    pz + cosseno(yaw) * 6.4
+  )
+  camera_yaw = yaw
+  camera_pitch = -0.34 - pitch * 0.3
+  hud_vidas = vidas
+  hud_estado = estado
+}
+
+on start {
+  print("Obstacle Course Bubble: pule entre as plataformas ate a bandeira")
+}
+
+on update {
+  if estado == 0 {
+    atualizar_jogo()
+  }
+  atualizar_cena()
+}

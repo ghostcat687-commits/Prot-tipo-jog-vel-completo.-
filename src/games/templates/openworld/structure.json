@@ -1,0 +1,46 @@
+{
+  "format": "bubble-arms",
+  "version": "0.1",
+  "project": "Mini Open World",
+  "template": "openworld",
+  "view": "3d",
+  "camera": {
+    "mode": "perspective",
+    "fov": 64,
+    "background": "#08111d",
+    "position": [0, 3.6, 7]
+  },
+  "objects": [
+    {
+      "id": "terreno",
+      "type": "grid",
+      "axis": "xz",
+      "width": 10,
+      "depth": 10,
+      "cell": 1,
+      "base": 0,
+      "values": "alturas",
+      "palette": ["#3f7a44", "#4f8a4a", "#6b8f52"]
+    },
+    {
+      "id": "arvores",
+      "type": "points",
+      "shape": "cylinder",
+      "color": "#6b4f2a",
+      "positions": "arvore_pos",
+      "scales": "arvore_tam",
+      "capacity": 12
+    },
+    {
+      "id": "marcos",
+      "type": "points",
+      "shape": "cone",
+      "size": [0.9, 2, 0.9],
+      "color": "#22d3ee",
+      "positions": "marco_pos",
+      "visible": "marco_vis",
+      "capacity": 8
+    },
+    { "id": "jogador", "shape": "box", "size": [0.8, 1.2, 0.8], "color": "#f6c445", "position": [0, 1.6, 0] }
+  ]
+}

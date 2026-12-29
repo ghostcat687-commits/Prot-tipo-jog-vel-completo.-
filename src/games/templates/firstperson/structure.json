@@ -1,0 +1,39 @@
+{
+  "format": "bubble-arms",
+  "version": "0.1",
+  "project": "First Person",
+  "template": "firstperson",
+  "view": "3d",
+  "camera": {
+    "mode": "perspective",
+    "fov": 65,
+    "background": "#070d18",
+    "position": [0, 1.62, 7]
+  },
+  "objects": [
+    { "id": "chao", "shape": "plane", "size": [18, 1, 18], "color": "#1d2b3f", "position": [0, 0, 0] },
+    { "id": "parede_norte", "shape": "box", "size": [18, 4, 0.5], "color": "#24344d", "position": [0, 2, -9] },
+    { "id": "parede_sul", "shape": "box", "size": [18, 4, 0.5], "color": "#24344d", "position": [0, 2, 9] },
+    { "id": "parede_oeste", "shape": "box", "size": [0.5, 4, 18], "color": "#1f2d43", "position": [-9, 2, 0] },
+    { "id": "parede_leste", "shape": "box", "size": [0.5, 4, 18], "color": "#1f2d43", "position": [9, 2, 0] },
+    {
+      "id": "pilares",
+      "type": "points",
+      "shape": "box",
+      "color": "#31465f",
+      "positions": "pilar_pos",
+      "scales": "pilar_tam",
+      "capacity": 6
+    },
+    {
+      "id": "cristais",
+      "type": "points",
+      "shape": "sphere",
+      "size": [0.55, 0.55, 0.55],
+      "color": "#22d3ee",
+      "positions": "cristal_pos",
+      "visible": "cristal_vis",
+      "capacity": 8
+    }
+  ]
+}

@@ -1,0 +1,141 @@
+// TEMPLATE 3D — FIRST PERSON
+// Andar relativo ao olhar (yaw) usando trigonometria em Bubble, coleta de
+// cristais e colisão com pilares. Câmera na altura dos olhos.
+module core.main
+
+use core.math.trig
+
+const VELOCIDADE: num = 5.4
+const ALTURA_OLHOS: num = 1.62
+const LIMITE: num = 8.1
+const RAIO_JOGADOR: num = 0.45
+const TOTAL_CRISTAIS: num = 5
+
+// entrada
+let dt: num = 0.016
+let eixo_x: num = 0
+let eixo_y: num = 0
+let olhar_x: num = 0
+let olhar_y: num = 0
+
+// estado
+let px: num = 0
+let pz: num = 7
+let yaw: num = 0
+let pitch: num = 0
+let pontos: num = 0
+let estado: num = 0
+
+// cena
+let camera_pos: vec3 = vec3(0, ALTURA_OLHOS, 7)
+let camera_yaw: num = 0
+let camera_pitch: num = 0
+let camera_fov: num = 65
+let hud_pontos: num = 0
+let hud_vidas: num = 0
+let hud_estado: num = 0
+
+let cristal_pos: list<vec3> = [
+  vec3(-5.5, 1.1, -5.5),
+  vec3(5.5, 1.1, -5.5),
+  vec3(0, 1.1, 0),
+  vec3(-5.5, 1.1, 5.5),
+  vec3(5.5, 1.1, 5.5)
+]
+let cristal_vis: list<num> = [1, 1, 1, 1, 1]
+
+let pilar_pos: list<vec3> = [
+  vec3(-3.4, 1.5, -3.4),
+  vec3(3.4, 1.5, -3.4),
+  vec3(-3.4, 1.5, 3.4),
+  vec3(3.4, 1.5, 3.4)
+]
+let pilar_tam: list<vec3> = [
+  vec3(1.2, 3, 1.2),
+  vec3(1.2, 3, 1.2),
+  vec3(1.2, 3, 1.2),
+  vec3(1.2, 3, 1.2)
+]
+
+fn resolver_pilares() -> void {
+  let i: num = 0
+  while i < len(pilar_pos) {
+    let cx: num = pilar_pos[i].x
+    let cz: num = pilar_pos[i].z
+    let meia_x: num = pilar_tam[i].x / 2 + RAIO_JOGADOR
+    let meia_z: num = pilar_tam[i].z / 2 + RAIO_JOGADOR
+    let dx: num = px - cx
+    let dz: num = pz - cz
+    if abs(dx) < meia_x and abs(dz) < meia_z {
+      let sobra_x: num = meia_x - abs(dx)
+      let sobra_z: num = meia_z - abs(dz)
+      if sobra_x < sobra_z {
+        if dx > 0 {
+          px = cx + meia_x
+        } else {
+          px = cx - meia_x
+        }
+      } else {
+        if dz > 0 {
+          pz = cz + meia_z
+        } else {
+          pz = cz - meia_z
+        }
+      }
+    }
+    i = i + 1
+  }
+}
+
+fn recolher_cristais() -> void {
+  let i: num = 0
+  while i < len(cristal_pos) {
+    if cristal_vis[i] > 0 {
+      let dx: num = px - cristal_pos[i].x
+      let dz: num = pz - cristal_pos[i].z
+      if dx * dx + dz * dz < 1.1 {
+        cristal_vis[i] = 0
+        pontos = pontos + 1
+      }
+    }
+    i = i + 1
+  }
+}
+
+fn atualizar_jogo() -> void {
+  yaw = yaw + olhar_x * 2.4
+  pitch = clamp(pitch + olhar_y * 1.9, -1.1, 1.1)
+
+  let frente: num = eixo_y
+  let lado: num = eixo_x
+  let vx: num = (-seno(yaw) * frente + cosseno(yaw) * lado) * VELOCIDADE
+  let vz: num = (-cosseno(yaw) * frente - seno(yaw) * lado) * VELOCIDADE
+
+  px = clamp(px + vx * dt, -LIMITE, LIMITE)
+  pz = clamp(pz + vz * dt, -LIMITE, LIMITE)
+  resolver_pilares()
+  recolher_cristais()
+
+  if pontos >= TOTAL_CRISTAIS and estado == 0 {
+    estado = 1
+  }
+}
+
+fn atualizar_cena() -> void {
+  camera_pos = vec3(px, ALTURA_OLHOS, pz)
+  camera_yaw = yaw
+  camera_pitch = pitch
+  hud_pontos = pontos
+  hud_estado = estado
+}
+
+on start {
+  print("First Person Bubble: WASD para andar, arraste o mouse para olhar")
+}
+
+on update {
+  if estado == 0 {
+    atualizar_jogo()
+  }
+  atualizar_cena()
+}

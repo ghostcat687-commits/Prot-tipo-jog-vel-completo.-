@@ -1,0 +1,28 @@
+{
+  "format": "bubble-arms",
+  "version": "0.1",
+  "project": "Voxel Sandbox",
+  "template": "voxel",
+  "view": "3d",
+  "camera": {
+    "mode": "perspective",
+    "fov": 62,
+    "background": "#08111d",
+    "position": [0, 3.6, 7]
+  },
+  "objects": [
+    {
+      "id": "mundo",
+      "type": "grid",
+      "axis": "xz",
+      "width": 8,
+      "depth": 8,
+      "cell": 1,
+      "base": 0,
+      "values": "alturas",
+      "palette": ["#4a8f3c", "#7a5a3a", "#8d8d8d"]
+    },
+    { "id": "mira", "shape": "box", "size": [1.02, 0.08, 1.02], "color": "#f6c445", "position": [0, 1.05, 0] },
+    { "id": "jogador", "shape": "box", "size": [0.8, 1.2, 0.8], "color": "#22d3ee", "position": [0, 1.6, 0] }
+  ]
+}

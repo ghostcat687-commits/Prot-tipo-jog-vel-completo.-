@@ -1,0 +1,136 @@
+// TEMPLATE 2D — ARCADE (quebra-blocos)
+// Raquete, bola com rebote, tijolos e vidas. Física e colisão em Bubble.
+module core.main
+
+const LIMITE_X: num = 7.4
+const LIMITE_Y: num = 6
+const VELOCIDADE_RAQUETE: num = 11
+const RAIO_BOLA: num = 0.22
+const ALTURA_RAQUETE: num = -4.8
+const MEIA_RAQUETE: num = 1.1
+const VELOCIDADE_BOLA: num = 7.6
+const TOTAL_TIJOLOS: num = 8
+
+// entrada
+let dt: num = 0.016
+let eixo_x: num = 0
+
+// estado
+let raquete_x: num = 0
+let bola_x: num = 0
+let bola_y: num = -2.4
+let bola_vx: num = 4.2
+let bola_vy: num = -6.4
+let pontos: num = 0
+let vidas: num = 3
+let estado: num = 0
+
+// cena
+let pos_raquete: vec3 = vec3(0, ALTURA_RAQUETE, 0)
+let pos_bola: vec3 = vec3(0, -2.4, 0)
+let camera_pos: vec3 = vec3(0, 0, 0)
+let camera_size: num = 15
+let hud_pontos: num = 0
+let hud_vidas: num = 3
+let hud_estado: num = 0
+
+let tijolo_pos: list<vec3> = [
+  vec3(-4.5, 3.6, 0),
+  vec3(-1.5, 3.6, 0),
+  vec3(1.5, 3.6, 0),
+  vec3(4.5, 3.6, 0),
+  vec3(-4.5, 2.8, 0),
+  vec3(-1.5, 2.8, 0),
+  vec3(1.5, 2.8, 0),
+  vec3(4.5, 2.8, 0)
+]
+let tijolo_vis: list<num> = [1, 1, 1, 1, 1, 1, 1, 1]
+
+fn reiniciar_bola() -> void {
+  bola_x = raquete_x
+  bola_y = -2.4
+  bola_vx = 4.2
+  bola_vy = -6.4
+}
+
+fn bater_tijolos() -> void {
+  let i: num = 0
+  while i < len(tijolo_pos) {
+    if tijolo_vis[i] > 0 {
+      let dx: num = abs(bola_x - tijolo_pos[i].x)
+      let dy: num = abs(bola_y - tijolo_pos[i].y)
+      if dx < 1.35 and dy < 0.55 {
+        tijolo_vis[i] = 0
+        pontos = pontos + 1
+        bola_vy = -bola_vy
+        if pontos >= TOTAL_TIJOLOS {
+          estado = 1
+        }
+        return
+      }
+    }
+    i = i + 1
+  }
+}
+
+fn atualizar_jogo() -> void {
+  raquete_x = clamp(raquete_x + eixo_x * VELOCIDADE_RAQUETE * dt, -LIMITE_X + MEIA_RAQUETE, LIMITE_X - MEIA_RAQUETE)
+
+  bola_x = bola_x + bola_vx * dt
+  bola_y = bola_y + bola_vy * dt
+
+  if bola_x > LIMITE_X - RAIO_BOLA {
+    bola_x = LIMITE_X - RAIO_BOLA
+    bola_vx = -bola_vx
+  }
+  if bola_x < -LIMITE_X + RAIO_BOLA {
+    bola_x = -LIMITE_X + RAIO_BOLA
+    bola_vx = -bola_vx
+  }
+  if bola_y > LIMITE_Y - RAIO_BOLA {
+    bola_y = LIMITE_Y - RAIO_BOLA
+    bola_vy = -bola_vy
+  }
+
+  if bola_vy < 0 and bola_y < ALTURA_RAQUETE + 0.45 and bola_y > ALTURA_RAQUETE - 0.6 {
+    if abs(bola_x - raquete_x) < MEIA_RAQUETE + RAIO_BOLA {
+      bola_y = ALTURA_RAQUETE + 0.45
+      bola_vy = abs(bola_vy) + 0.2
+      bola_vx = bola_vx + (bola_x - raquete_x) * 1.6
+      let modulo: num = sqrt(bola_vx * bola_vx + bola_vy * bola_vy)
+      bola_vx = bola_vx * VELOCIDADE_BOLA / modulo
+      bola_vy = bola_vy * VELOCIDADE_BOLA / modulo
+    }
+  }
+
+  bater_tijolos()
+
+  if bola_y < -7 {
+    vidas = vidas - 1
+    if vidas <= 0 {
+      vidas = 0
+      estado = 2
+    } else {
+      reiniciar_bola()
+    }
+  }
+}
+
+fn atualizar_cena() -> void {
+  pos_raquete = vec3(raquete_x, ALTURA_RAQUETE, 0)
+  pos_bola = vec3(bola_x, bola_y, 0)
+  hud_pontos = pontos
+  hud_vidas = vidas
+  hud_estado = estado
+}
+
+on start {
+  print("Arcade Bubble: mova a raquete para rebater a bola")
+}
+
+on update {
+  if estado == 0 {
+    atualizar_jogo()
+  }
+  atualizar_cena()
+}

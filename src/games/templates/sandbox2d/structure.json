@@ -1,0 +1,27 @@
+{
+  "format": "bubble-arms",
+  "version": "0.1",
+  "project": "Sandbox 2D",
+  "template": "sandbox2d",
+  "view": "2d",
+  "camera": {
+    "mode": "ortho",
+    "size": 11,
+    "background": "#070d18"
+  },
+  "objects": [
+    { "id": "fundo", "shape": "box", "size": [8.4, 8.4, 0.2], "color": "#0e1a2b", "position": [0, 0, -1] },
+    {
+      "id": "grade",
+      "type": "grid",
+      "axis": "xy",
+      "width": 8,
+      "depth": 8,
+      "cell": 1,
+      "base": 0,
+      "values": "blocos",
+      "palette": ["#3f6f8f", "#22d3ee", "#a78bfa"]
+    },
+    { "id": "cursor", "shape": "box", "size": [1.08, 1.08, 0.6], "color": "#f6c445", "position": [0, 0, 0.2], "opacity": 0.35 }
+  ]
+}
