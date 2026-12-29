@@ -143,8 +143,16 @@ encerra o handler e `return <valor>` é erro (`BUB406`).
    nomes, regras estruturais.
 5. **Verificação de tipos** (`typecheck.ts`) — tipos de todas as expressões.
 6. **IR** (`ir.ts`) — representação intermediária tipada, gerada só sem erros.
-7. **Pacote** (`compiler.ts`) — `ir/<módulo>.bubbleir.json` +
-   `package/manifest.json` + relatório.
+7. **Pacote** (`compiler.ts`) — o fonte oficial vai inteiro no pacote:
+   `source/<caminho>.bubble` (byte a byte), `source-index.json` (caminho,
+   bytes UTF-8 e SHA-256), `ir/<módulo>.bubbleir.json`,
+   `package/manifest.json` (com `sources[]` e `layout{}`),
+   `package/legs/engine.html` e `build-report.json`.
+
+O `.bubble` é a fonte oficial; o JSON é representação estrutural/intermediária
+e nunca é usado para regenerar o fonte. O layout oficial (core/, arms/, legs/,
+security/, assets/, modules/) é conferido em `src/studio/layout.ts` e a
+ausência de `core/` ou `legs/engine.html` gera o aviso `BUB506`.
 
 Otimização implementada: dobra de constantes numéricas e de texto (segura,
 registrada em `stats.constantFolds`).
@@ -195,8 +203,15 @@ registrada em `stats.constantFolds`).
 | BUB419 | expressão sem efeito (aviso) |
 | BUB501 | projeto sem arquivo `.bubble` |
 | BUB502 | JSON inválido no projeto |
+| BUB506 | layout oficial incompleto (aviso) |
 
-As mensagens são traduzidas em `src/i18n/locales/*` (pt-BR, en, es, ar).
+Os códigos `BUB503`, `BUB504` e `BUB505` ficam reservados para as validações
+estruturais de `arms/`, `legs/` e do manifesto do projeto, ainda não
+implementadas.
+
+As mensagens vêm de `src/i18n/locales/en.ts` (a interface do Studio é somente
+em inglês); os catálogos pt-BR, es e ar continuam no repositório como traduções
+arquivadas e são cobertos pelos testes de paridade.
 
 ## 10. Como expandir a linguagem
 
@@ -212,6 +227,9 @@ As mensagens são traduzidas em `src/i18n/locales/*` (pt-BR, en, es, ar).
 - Função formal de cada caractere especial (lista acima segue reservada).
 - Separador `::` ("Double Anchor") — não implementado.
 - Formato final do pacote `.bubble` e das permissões.
+- Formato interno do `security/identity.mjur` (MJUR) — a definir com o criador.
+- Conteúdo de `optimization_engine/` e `shader_pipeline/` — planejado, sem
+  implementação (ver `docs/ARCHITECTURE.md`).
 - Construtores de struct e literais de struct.
 - Métodos (chamadas `obj.método()`).
 - Semântica de execução dos eventos (depende do Executor).

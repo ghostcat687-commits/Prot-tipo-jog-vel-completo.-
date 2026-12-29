@@ -183,6 +183,7 @@ export const ptBR = {
   'diag.BUB419': 'Expressão sem efeito (tipo {type}).',
   'diag.BUB501': 'O projeto não tem nenhum arquivo .bubble.',
   'diag.BUB502': 'JSON inválido em {file}: {reason}',
+  'diag.BUB506': 'O layout oficial do projeto está incompleto: falta {path}.',
 } as const;
 
 export type MessageKey = keyof typeof ptBR;

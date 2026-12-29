@@ -1,7 +1,7 @@
 /**
  * Projeto do Studio: arquivos em memória + persistência local.
  *
- * O projeto de exemplo usa a estrutura sugerida pela especificação
+ * O projeto de exemplo usa o layout oficial de `./layout.ts`
  * (core/, arms/, legs/, modules/, assets/) com código Bubble real que
  * compila sem erros no núcleo provisório 0.1.
  */
@@ -24,6 +24,7 @@ module main
 
 use core.game.performance.frame_budget
 use core.game.rendering.pipeline
+use modules.math.vec
 
 const LIMITE_ENERGIA: num = 100
 
@@ -100,6 +101,27 @@ fn campo_visual_valido(fov: num) -> bool {
 }
 `;
 
+const MODULE_VEC_BUBBLE = `// Módulo reutilizável — modules/math/vec
+module modules.math.vec
+
+fn comprimento(x: num, y: num, z: num) -> num {
+  return sqrt(x * x + y * y + z * z)
+}
+`;
+
+const PALETTE_JSON = `{
+  "format": "bubble-asset-palette",
+  "version": "0.1",
+  "project": "Minecraft Bubble Edition",
+  "colors": {
+    "background": "#070b14",
+    "surface": "#8fbcd4",
+    "accent": "#22d3ee",
+    "accentAlt": "#7c3aed"
+  }
+}
+`;
+
 const STRUCTURE_JSON = `{
   "format": "bubble-arms",
   "version": "0.1",
@@ -146,8 +168,27 @@ export const SAMPLE_PROJECT: Project = {
     { path: 'core/game/rendering/pipeline.bubble', content: RENDERING_BUBBLE },
     { path: 'arms/structure.json', content: STRUCTURE_JSON },
     { path: 'legs/engine.html', content: ENGINE_HTML },
+    { path: 'modules/math/vec.bubble', content: MODULE_VEC_BUBBLE },
+    { path: 'assets/palette.json', content: PALETTE_JSON },
   ],
 };
+
+/**
+ * Projetos do exemplo salvos antes do layout oficial recebem as pastas
+ * `modules/` e `assets/` sem tocar nos arquivos que o usuário já editou.
+ * `security/`, `optimization_engine/` e `shader_pipeline/` não são criadas:
+ * dependem de especificação e de implementação reais.
+ */
+function withOfficialLayout(project: Project): Project {
+  if (project.name !== SAMPLE_PROJECT.name) return project;
+  const missing = SAMPLE_PROJECT.files.filter(
+    (sample) =>
+      (sample.path.startsWith('modules/') || sample.path.startsWith('assets/')) &&
+      !project.files.some((file) => file.path === sample.path),
+  );
+  if (missing.length === 0) return project;
+  return { ...project, files: [...project.files, ...missing.map((file) => ({ ...file }))] };
+}
 
 export function createSampleProject(): Project {
   return {
@@ -168,7 +209,10 @@ export function loadProject(): Project {
       (file) => typeof file?.path === 'string' && typeof file?.content === 'string',
     );
     if (files.length === 0) return createSampleProject();
-    return { name: typeof parsed.name === 'string' ? parsed.name : 'Projeto', files };
+    return withOfficialLayout({
+      name: typeof parsed.name === 'string' ? parsed.name : 'Projeto',
+      files,
+    });
   } catch {
     return createSampleProject();
   }

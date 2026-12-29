@@ -13,7 +13,8 @@ export interface BuildPanelProps {
 }
 
 function downloadArtifact(artifact: CompileArtifact): void {
-  const blob = new Blob([artifact.content], { type: 'application/json' });
+  const type = artifact.path.endsWith('.json') ? 'application/json' : 'text/plain';
+  const blob = new Blob([artifact.content], { type });
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
   anchor.href = url;

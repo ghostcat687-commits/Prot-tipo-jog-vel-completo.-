@@ -177,4 +177,5 @@ export const en: Messages = {
   'diag.BUB419': 'Expression has no effect (type {type}).',
   'diag.BUB501': 'The project has no .bubble file.',
   'diag.BUB502': 'Invalid JSON in {file}: {reason}',
+  'diag.BUB506': 'Official project layout is incomplete: {path} is missing.',
 };

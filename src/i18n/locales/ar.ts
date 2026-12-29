@@ -177,4 +177,5 @@ export const ar: Messages = {
   'diag.BUB419': 'تعبير بلا أثر (النوع {type}).',
   'diag.BUB501': 'لا يحتوي المشروع على أي ملف .bubble.',
   'diag.BUB502': 'JSON غير صالح في {file}: {reason}',
+  'diag.BUB506': 'تخطيط المشروع الرسمي غير مكتمل: {path} مفقود.',
 };
