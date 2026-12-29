@@ -152,7 +152,7 @@ encerra o handler e `return <valor>` é erro (`BUB406`).
 O `.bubble` é a fonte oficial; o JSON é representação estrutural/intermediária
 e nunca é usado para regenerar o fonte. O layout oficial (core/, arms/, legs/,
 security/, assets/, modules/) é conferido em `src/studio/layout.ts` e a
-ausência de `core/` ou `legs/engine.html` gera o aviso `BUB503`.
+ausência de `core/` ou `legs/engine.html` gera o aviso `BUB506`.
 
 Otimização implementada: dobra de constantes numéricas e de texto (segura,
 registrada em `stats.constantFolds`).
@@ -203,7 +203,11 @@ registrada em `stats.constantFolds`).
 | BUB419 | expressão sem efeito (aviso) |
 | BUB501 | projeto sem arquivo `.bubble` |
 | BUB502 | JSON inválido no projeto |
-| BUB503 | layout oficial incompleto (aviso) |
+| BUB506 | layout oficial incompleto (aviso) |
+
+Os códigos `BUB503`, `BUB504` e `BUB505` ficam reservados para as validações
+estruturais de `arms/`, `legs/` e do manifesto do projeto, ainda não
+implementadas.
 
 As mensagens vêm de `src/i18n/locales/en.ts` (a interface do Studio é somente
 em inglês); os catálogos pt-BR, es e ar continuam no repositório como traduções

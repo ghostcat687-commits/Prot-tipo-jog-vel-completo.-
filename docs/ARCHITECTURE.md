@@ -55,7 +55,7 @@ Definido em `src/studio/layout.ts` (papéis, agrupamento e validação):
 
 `validateLayout()` confere `core/` (com pelo menos um `.bubble`) e
 `legs/engine.html` quando o projeto usa o layout oficial, e o compilador
-publica o resultado como aviso `BUB503`. Projetos de arquivo único não são
+publica o resultado como aviso `BUB506`. Projetos de arquivo único não são
 avisados.
 
 ## 3. JSON é representação intermediária

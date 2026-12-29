@@ -127,7 +127,7 @@ export function compileProject(
   // ---------------------------------------------------------------- layout oficial
   for (const issue of validateLayout(files)) {
     diagnostics.push(
-      makeDiagnostic('BUB503', 'warning', {
+      makeDiagnostic('BUB506', 'warning', {
         start: { offset: 0, line: 1, column: 1 },
         end: { offset: 0, line: 1, column: 1 },
       }, { path: issue.path }),

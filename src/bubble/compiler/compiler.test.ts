@@ -322,7 +322,7 @@ describe('layout oficial', () => {
       file('module main\n'),
       file('{ "scene": {} }', 'arms/structure.json'),
     ]);
-    const warnings = result.diagnostics.filter((diagnostic) => diagnostic.code === 'BUB503');
+    const warnings = result.diagnostics.filter((diagnostic) => diagnostic.code === 'BUB506');
     expect(warnings.map((diagnostic) => diagnostic.params?.path)).toEqual([
       'core/',
       'legs/engine.html',
@@ -332,13 +332,13 @@ describe('layout oficial', () => {
 
   it('não avisa em projeto de arquivo único sem pastas oficiais', () => {
     const result = compile('module main\n');
-    expect(codes(result)).not.toContain('BUB503');
+    expect(codes(result)).not.toContain('BUB506');
   });
 
   it('o projeto de exemplo compila e cumpre o layout oficial', () => {
     const result = compileProject(SAMPLE_PROJECT.files);
     expect(result.ok).toBe(true);
-    expect(codes(result)).not.toContain('BUB503');
+    expect(codes(result)).not.toContain('BUB506');
     expect(result.artifacts.map((entry) => entry.path)).toContain(
       'source/modules/math/vec.bubble',
     );
