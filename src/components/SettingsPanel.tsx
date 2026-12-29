@@ -1,7 +1,7 @@
-/** Configurações do Studio: idioma, tema, compilação automática e instalação. */
+/** Configurações do Studio: tema, compilação automática e instalação. */
 
 import { useEffect } from 'react';
-import { LOCALES, useI18n, type LocaleCode } from '../i18n';
+import { useI18n } from '../i18n';
 import type { Settings, ThemePreference } from '../studio/settings';
 import { CloseIcon, DownloadIcon, GlobeIcon, MoonIcon, SunIcon } from './Icons';
 
@@ -26,7 +26,7 @@ export function SettingsPanel({
   installed,
   onInstall,
 }: SettingsPanelProps): JSX.Element | null {
-  const { t, locale, setLocale } = useI18n();
+  const { t } = useI18n();
 
   useEffect(() => {
     if (!open) return;
@@ -62,24 +62,6 @@ export function SettingsPanel({
         </header>
 
         <div className="modal-body">
-          <section className="settings-section">
-            <h3>{t('settings.language')}</h3>
-            <p className="settings-hint">{t('settings.languageHint')}</p>
-            <div className="segmented" role="group" aria-label={t('settings.language')}>
-              {LOCALES.map((option) => (
-                <button
-                  key={option.code}
-                  type="button"
-                  className={locale === option.code ? 'is-selected' : ''}
-                  aria-pressed={locale === option.code}
-                  onClick={() => setLocale(option.code as LocaleCode)}
-                >
-                  {option.label}
-                </button>
-              ))}
-            </div>
-          </section>
-
           <section className="settings-section">
             <h3>{t('settings.theme')}</h3>
             <div className="segmented" role="group" aria-label={t('settings.theme')}>

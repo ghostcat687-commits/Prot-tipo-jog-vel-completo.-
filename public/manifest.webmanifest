@@ -1,7 +1,7 @@
 {
   "name": "Bubble Studio 0.1",
   "short_name": "Bubble Studio",
-  "description": "Ambiente oficial de desenvolvimento da linguagem Bubble: editor, compilador e prévia 3D. Criado por Ruan.",
+  "description": "Official development environment for the Bubble language: editor, compiler and 3D preview. Created by Ruan.",
   "id": "/",
   "start_url": "/",
   "scope": "/",
@@ -10,7 +10,7 @@
   "orientation": "any",
   "background_color": "#070b14",
   "theme_color": "#070b14",
-  "lang": "pt-BR",
+  "lang": "en",
   "dir": "ltr",
   "categories": ["developer", "productivity", "utilities"],
   "icons": [
@@ -20,6 +20,6 @@
   ],
   "shortcuts": [
     { "name": "Editor", "short_name": "Editor", "url": "/?panel=editor" },
-    { "name": "Prévia 3D", "short_name": "Prévia", "url": "/?panel=preview" }
+    { "name": "3D Preview", "short_name": "Preview", "url": "/?panel=preview" }
   ]
 }

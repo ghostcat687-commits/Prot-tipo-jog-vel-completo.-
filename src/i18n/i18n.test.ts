@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LOCALES, MESSAGES, translate, normalizeLocale, DEFAULT_LOCALE } from './index';
+import { LOCALES, MESSAGES, translate, DEFAULT_LOCALE, UI_LOCALE } from './index';
 import { ptBR } from './locales/pt-BR';
 
 const canonicalKeys = Object.keys(ptBR).sort();
@@ -39,16 +39,9 @@ describe('i18n', () => {
     expect(translate('pt-BR', 'build.errors')).toBe('{count} erro(s)');
   });
 
-  it('detecta idioma por prefixo', () => {
-    expect(normalizeLocale('pt-BR')).toBe('pt-BR');
-    expect(normalizeLocale('pt-PT')).toBe('pt-BR');
-    expect(normalizeLocale('en-US')).toBe('en');
-    expect(normalizeLocale('es-419')).toBe('es');
-    expect(normalizeLocale('ar-EG')).toBe('ar');
-    expect(normalizeLocale('de-DE')).toBeNull();
-  });
-
-  it('usa pt-BR como padrão alternativo', () => {
-    expect(DEFAULT_LOCALE).toBe('pt-BR');
+  it('renderiza a interface somente em inglês', () => {
+    expect(UI_LOCALE).toBe('en');
+    expect(DEFAULT_LOCALE).toBe('en');
+    expect(translate(DEFAULT_LOCALE, 'settings.title')).toBe('Settings');
   });
 });

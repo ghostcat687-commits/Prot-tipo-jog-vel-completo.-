@@ -15,10 +15,13 @@ próprio da linguagem, compilador real e prévia 3D.
 | PWA (manifesto, service worker, ícones, instalação, offline) | implementado |
 | Editor Bubble (destaque, linhas, indentação, autocompletar, diagnósticos) | implementado |
 | Lexer / Parser / AST / semântica / tipos / IR / pacote | implementado |
+| Pacote com fonte oficial: `source/*.bubble` + `source-index.json` (bytes, SHA-256) + manifesto com `sources[]` e `layout{}` | implementado |
+| Layout oficial `core/`, `arms/`, `legs/`, `assets/`, `modules/` com validação | implementado |
 | Painel de compilação com estatísticas, diagnósticos e artefatos | implementado |
 | Prévia 3D WebGL com câmera, luzes, materiais, shader, FPS real | implementado |
-| Idiomas pt-BR (padrão), en, es, ar (RTL) + seletor salvo | implementado |
+| Interface somente em inglês (catálogos pt-BR, es e ar arquivados) | implementado |
 | Tema escuro/claro/sistema, layout responsivo PC/tablet/celular | implementado |
+| `security/identity.mjur`, `optimization_engine/`, `shader_pipeline/` | **não implementado** |
 | Executor, Omni 3D, pacotes assinados, construtores de struct | **não implementado** |
 
 A linguagem em si está em `docs/LANGUAGE.md` e é um **núcleo provisório 0.1**:
@@ -52,10 +55,11 @@ src/
     scene/                  descrição da cena (lógica)
     render/                 renderer, câmera, loop, métricas, descarte
   components/               painéis da interface
-  i18n/                     traduções (pt-BR, en, es, ar)
-  studio/                   projeto, persistência e preferências
+  i18n/                     catálogo inglês da interface (demais arquivados)
+  studio/                   projeto, layout oficial, persistência e preferências
 public/                     manifesto, service worker, offline, ícones
 docs/LANGUAGE.md            especificação do núcleo da linguagem
+docs/ARCHITECTURE.md        pacote, layout, Executor, Omni 3D e medição de FPS
 ```
 
 ## Limites conhecidos (honestos)
@@ -64,8 +68,15 @@ docs/LANGUAGE.md            especificação do núcleo da linguagem
   validados, mas não executados.
 - **Omni 3D**: a prévia usa WebGL próprio do Studio; o motor oficial não está
   implementado. A cena é um adaptador de pré-visualização.
-- **Assets**: as texturas da prévia são geradas localmente até os assets oficiais
-  serem adicionados ao repositório.
+- **Assets**: as texturas da prévia são geradas localmente; `assets/` guarda
+  apenas dados declarativos por enquanto.
+- **MJUR**: `security/` está reservado, mas o formato interno de `identity.mjur`
+  ainda será definido com o criador — nada foi inventado nem validado.
+- **`optimization_engine/` e `shader_pipeline/`**: registradas no layout, sem
+  arquivos. Só recebem implementação real (culling, LOD, shaders, cache…).
+- **FPS**: a medição registrada em `docs/ARCHITECTURE.md` deu 60 FPS constantes
+  por 20 s em 378 × 384 px CSS — o teto do vsync, não folga de desempenho.
+  Não existe medição que sustente 90 FPS.
 - **Structs**: só é possível obter valores de struct por tipos nativos (`vec3`);
   literais/construtores estão pendentes.
 - **Testes em dispositivos reais**: ainda não realizados (requisito da

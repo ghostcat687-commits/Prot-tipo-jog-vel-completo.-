@@ -1,5 +1,8 @@
+import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { compileProject, type SourceFile } from './compiler';
+import { sha256Hex, utf8Bytes } from './sha256';
+import { SAMPLE_PROJECT } from '../../studio/project';
 
 const file = (content: string, path = 'main.bubble'): SourceFile => ({ path, content });
 
@@ -229,5 +232,120 @@ describe('otimização e pacote', () => {
       file('{ "quebrado": }', 'arms/structure.json'),
     ]);
     expect(codes(result)).toContain('BUB502');
+  });
+});
+
+describe('sha256 do pacote', () => {
+  it('confere com vetores conhecidos', () => {
+    expect(sha256Hex('')).toBe(
+      'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+    );
+    expect(sha256Hex('abc')).toBe(
+      'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad',
+    );
+  });
+
+  it('conta bytes UTF-8, não unidades da string', () => {
+    expect(utf8Bytes('ação')).toBe(6);
+    expect('ação'.length).toBe(4);
+  });
+});
+
+describe('pacote — fonte oficial preservada', () => {
+  const SOURCE = 'module main\n\nconst A: num = 1\n';
+
+  it('copia o .bubble byte a byte para source/', () => {
+    const result = compileProject([file(SOURCE, 'core/main.bubble')]);
+    const artifact = result.artifacts.find((entry) => entry.path === 'source/core/main.bubble');
+    expect(artifact?.content).toBe(SOURCE);
+    expect(artifact?.bytes).toBe(utf8Bytes(SOURCE));
+  });
+
+  it('source-index.json registra caminho, bytes e SHA-256', () => {
+    const result = compileProject([file(SOURCE, 'core/main.bubble')]);
+    const artifact = result.artifacts.find((entry) => entry.path === 'source-index.json');
+    const index = JSON.parse(artifact!.content) as {
+      format: string;
+      entries: { path: string; bytes: number; sha256: string }[];
+    };
+    const expected = createHash('sha256').update(SOURCE, 'utf8').digest('hex');
+    expect(index.format).toBe('bubble-source-index');
+    expect(index.entries).toEqual([
+      { path: 'core/main.bubble', bytes: utf8Bytes(SOURCE), sha256: expected },
+    ]);
+  });
+
+  it('o hash acompanha o conteúdo do fonte', () => {
+    const first = compileProject([file(SOURCE, 'core/main.bubble')]);
+    const second = compileProject([file(`${SOURCE}\n// mudou\n`, 'core/main.bubble')]);
+    const hashOf = (result: ReturnType<typeof compileProject>): string =>
+      (JSON.parse(
+        result.artifacts.find((entry) => entry.path === 'source-index.json')!.content,
+      ) as { entries: { sha256: string }[] }).entries[0].sha256;
+    expect(hashOf(first)).not.toBe(hashOf(second));
+  });
+
+  it('o manifesto declara fontes, layout e formato versionado', () => {
+    const result = compileProject([
+      file(SOURCE, 'core/main.bubble'),
+      file('<canvas id="omni-viewport"></canvas>', 'legs/engine.html'),
+      file('{ "scene": {} }', 'arms/structure.json'),
+      file('{ "format": "bubble-asset-palette" }', 'assets/palette.json'),
+    ]);
+    const manifest = JSON.parse(
+      result.artifacts.find((entry) => entry.path === 'package/manifest.json')!.content,
+    ) as {
+      format: string;
+      formatVersion: number;
+      sources: { path: string }[];
+      layout: Record<string, string[]>;
+    };
+    expect(manifest.format).toBe('bubble-package');
+    expect(manifest.formatVersion).toBe(2);
+    expect(manifest.sources.map((source) => source.path)).toEqual(['core/main.bubble']);
+    expect(manifest.layout.core).toEqual(['core/main.bubble']);
+    expect(manifest.layout.legs).toEqual(['legs/engine.html']);
+    expect(manifest.layout.arms).toEqual(['arms/structure.json']);
+    expect(manifest.layout.assets).toEqual(['assets/palette.json']);
+    expect(result.artifacts.map((entry) => entry.path)).toContain('package/legs/engine.html');
+  });
+
+  it('não gera fontes quando há erro', () => {
+    const result = compile('module main\nlet a: num = "x"\n');
+    expect(result.artifacts).toEqual([]);
+  });
+});
+
+describe('layout oficial', () => {
+  it('avisa quando core/ e legs/engine.html faltam', () => {
+    const result = compileProject([
+      file('module main\n'),
+      file('{ "scene": {} }', 'arms/structure.json'),
+    ]);
+    const warnings = result.diagnostics.filter((diagnostic) => diagnostic.code === 'BUB503');
+    expect(warnings.map((diagnostic) => diagnostic.params?.path)).toEqual([
+      'core/',
+      'legs/engine.html',
+    ]);
+    expect(result.ok).toBe(true);
+  });
+
+  it('não avisa em projeto de arquivo único sem pastas oficiais', () => {
+    const result = compile('module main\n');
+    expect(codes(result)).not.toContain('BUB503');
+  });
+
+  it('o projeto de exemplo compila e cumpre o layout oficial', () => {
+    const result = compileProject(SAMPLE_PROJECT.files);
+    expect(result.ok).toBe(true);
+    expect(codes(result)).not.toContain('BUB503');
+    expect(result.artifacts.map((entry) => entry.path)).toContain(
+      'source/modules/math/vec.bubble',
+    );
+    const manifest = JSON.parse(
+      result.artifacts.find((entry) => entry.path === 'package/manifest.json')!.content,
+    ) as { layout: Record<string, string[]> };
+    expect(manifest.layout.modules).toEqual(['modules/math/vec.bubble']);
+    expect(manifest.layout.assets).toEqual(['assets/palette.json']);
   });
 });

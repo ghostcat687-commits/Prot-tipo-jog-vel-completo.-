@@ -1,22 +1,15 @@
 /**
  * i18n do Bubble Studio.
  *
- * - O idioma é detectado do navegador/dispositivo na primeira visita.
- * - Português brasileiro é o idioma padrão alternativo.
- * - A escolha manual fica salva e tem prioridade sobre a detecção.
- * - Toda a interface (incluindo diagnósticos do compilador) passa por `t`.
- * - Idiomas de direita para a esquerda (árabe) ajustam `dir` do documento.
+ * A interface do Studio é somente em inglês: `UI_LOCALE` é o único idioma
+ * renderizado, não há detecção automática nem seletor de idioma.
+ *
+ * Os catálogos pt-BR, es e ar continuam no repositório como traduções
+ * arquivadas — não são apagados nem oferecidos na interface — e seguem
+ * cobertos pelos testes de paridade em `i18n.test.ts`.
  */
 
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from 'react';
+import { createContext, useContext, useEffect, useMemo, type ReactNode } from 'react';
 import { ptBR, type MessageKey, type Messages } from './locales/pt-BR';
 import { en } from './locales/en';
 import { es } from './locales/es';
@@ -45,53 +38,9 @@ export const MESSAGES: Record<LocaleCode, Messages> = {
   ar,
 };
 
-export const DEFAULT_LOCALE: LocaleCode = 'pt-BR';
-export const LOCALE_STORAGE_KEY = 'bubble.studio.locale';
-
-const LOCALE_ALIASES: Record<string, LocaleCode> = {
-  pt: 'pt-BR',
-  'pt-br': 'pt-BR',
-  'pt-pt': 'pt-BR',
-  en: 'en',
-  es: 'es',
-  ar: 'ar',
-};
-
-function isLocaleCode(value: string | null | undefined): value is LocaleCode {
-  return value === 'pt-BR' || value === 'en' || value === 'es' || value === 'ar';
-}
-
-/** Converte `en-US` em `en`, `pt-PT` em `pt-BR`, etc. */
-export function normalizeLocale(tag: string): LocaleCode | null {
-  const lower = tag.toLowerCase();
-  if (LOCALE_ALIASES[lower]) return LOCALE_ALIASES[lower];
-  const base = lower.split('-')[0];
-  return LOCALE_ALIASES[base] ?? null;
-}
-
-export function detectLocale(): LocaleCode {
-  if (typeof window !== 'undefined') {
-    try {
-      const stored = window.localStorage.getItem(LOCALE_STORAGE_KEY);
-      if (isLocaleCode(stored)) return stored;
-      if (stored) {
-        const normalized = normalizeLocale(stored);
-        if (normalized) return normalized;
-      }
-    } catch {
-      /* armazenamento indisponível: segue para a detecção */
-    }
-  }
-  if (typeof navigator !== 'undefined') {
-    const candidates = [navigator.language, ...(navigator.languages ?? [])];
-    for (const candidate of candidates) {
-      if (!candidate) continue;
-      const normalized = normalizeLocale(candidate);
-      if (normalized) return normalized;
-    }
-  }
-  return DEFAULT_LOCALE;
-}
+/** Único idioma da interface do Studio. */
+export const UI_LOCALE: LocaleCode = 'en';
+export const DEFAULT_LOCALE: LocaleCode = UI_LOCALE;
 
 export function directionOf(locale: LocaleCode): TextDirection {
   return LOCALES.find((option) => option.code === locale)?.dir ?? 'ltr';
@@ -102,7 +51,7 @@ export function translate(
   key: MessageKey,
   params?: Record<string, string | number>,
 ): string {
-  const template = MESSAGES[locale]?.[key] ?? ptBR[key] ?? key;
+  const template = MESSAGES[locale]?.[key] ?? en[key] ?? key;
   if (!params) return template;
   return template.replace(/\{(\w+)\}/g, (match, name: string) =>
     params[name] === undefined ? match : String(params[name]),
@@ -112,38 +61,24 @@ export function translate(
 export interface I18nValue {
   locale: LocaleCode;
   dir: TextDirection;
-  setLocale: (locale: LocaleCode) => void;
   t: (key: MessageKey, params?: Record<string, string | number>) => string;
 }
 
 const I18nContext = createContext<I18nValue | null>(null);
 
 export function I18nProvider({ children }: { children: ReactNode }): JSX.Element {
-  const [locale, setLocaleState] = useState<LocaleCode>(() => detectLocale());
-
-  const setLocale = useCallback((next: LocaleCode) => {
-    setLocaleState(next);
-    try {
-      window.localStorage.setItem(LOCALE_STORAGE_KEY, next);
-    } catch {
-      /* preferência não persistida — a sessão continua no idioma escolhido */
-    }
-  }, []);
-
   useEffect(() => {
-    const dir = directionOf(locale);
-    document.documentElement.lang = locale;
-    document.documentElement.dir = dir;
-  }, [locale]);
+    document.documentElement.lang = UI_LOCALE;
+    document.documentElement.dir = 'ltr';
+  }, []);
 
   const value = useMemo<I18nValue>(
     () => ({
-      locale,
-      dir: directionOf(locale),
-      setLocale,
-      t: (key, params) => translate(locale, key, params),
+      locale: UI_LOCALE,
+      dir: 'ltr',
+      t: (key, params) => translate(UI_LOCALE, key, params),
     }),
-    [locale, setLocale],
+    [],
   );
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
@@ -151,7 +86,7 @@ export function I18nProvider({ children }: { children: ReactNode }): JSX.Element
 
 export function useI18n(): I18nValue {
   const context = useContext(I18nContext);
-  if (!context) throw new Error('useI18n precisa estar dentro de <I18nProvider>');
+  if (!context) throw new Error('useI18n must be used inside <I18nProvider>');
   return context;
 }
 
